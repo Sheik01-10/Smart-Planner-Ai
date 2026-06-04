@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up</title>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* Google Fonts Integration */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght=400;500;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            /* Theme: Purple Gradient Background */
+            background: linear-gradient(135deg, #F3E5F5, #EDE7F6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .page-container {
+            width: 100%;
+            max-width: 450px; /* Slightly wider to accommodate padding */
+        }
+
+        /* --- Back Navigation Icon --- */
+        .header-row{
+            position: relative;
+            margin-bottom: 30px;
+        }
+
+        .back-nav{
+            position: absolute;
+            left: 0;
+            top: 10px;
+            text-decoration: none;
+            color: #4527A0;
+            font-size: 22px;
+            transition: color 0.2s ease;
+        }
+
+        .back-nav:hover {
+            color: #7C4DFF;
+        }
+
+        .title-section{
+            text-align: center;
+        }
+
+        .title-section h1{
+            margin-bottom: 8px;
+        }
+
+        .subtitle{
+            margin-bottom: 0;
+        }
+
+        /* --- Section Header --- */
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .step-number {
+            /* Theme: Purple Accent */
+            background-color: #7C4DFF; 
+            color: white;
+            font-weight: bold;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 50%;
+            font-size: 14px;
+        }
+
+        .section-header h2 {
+            font-size: 18px;
+            color: #311B92; /* Theme: Dark Purple */
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        /* --- Card Styling (Theme: Purple Card) --- */
+        .login-card {
+            background: #FBF7FF;
+            padding: 40px 30px;
+            border-radius: 20px;
+            border: 1px solid #D1C4E9;
+            box-shadow: 0 10px 30px rgba(103, 58, 183, 0.15);
+            text-align: center;
+        }
+
+        .login-card h1 {
+            font-size: 28px;
+            color: #311B92;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: #5E548E;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        /* --- Input Groups --- */
+        .input-group {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #4527A0;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 13px 15px;
+            border: 1px solid #B39DDB;
+            border-radius: 10px;
+            font-size: 14px;
+            outline: none;
+            background: #fff;
+            transition: all 0.2s ease;
+        }
+
+        .input-group input:focus {
+            border-color: #7C4DFF;
+            box-shadow: 0 0 0 3px rgba(124, 77, 255, 0.15);
+        }
+
+        /* --- Password Toggle --- */
+        .password-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            width: 100%;
+        }
+
+        /* Ensure Input has room for the toggle icon */
+        .password-wrapper input {
+            padding-right: 45px; 
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #9575CD;
+            font-size: 14px;
+        }
+
+        .toggle-password:hover {
+            color: #7C4DFF;
+        }
+
+        /* --- Buttons --- */
+        .btn-submit {
+            width: 100%;
+            background: #7C4DFF;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-submit:hover {
+            background: #651FFF;
+        }
+
+        /* Extra spacing for register card */
+        .signup-btn-spacing {
+            margin-top: 8px;
+            margin-bottom: 32px;
+        }
+
+        /* --- Footer Links --- */
+        .signup-footer {
+            font-size: 13px;
+            color: #5E548E;
+        }
+
+        .signup-footer a {
+            color: #7C4DFF;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .signup-footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* --- Responsive Tweaks --- */
+        @media (max-width: 480px) {
+            .login-card {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="page-container">
+        <!-- Sign Up Card -->
+        <div class="login-card">
+            <!-- Back Navigation -->
+            <div class="header-row">
+                <a href="index.html" class="back-nav">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </a>
+
+                <div class="title-section">
+                    <h1>Create Account</h1>
+                    <p class="subtitle">Join us and start exploring</p>
+                </div>
+            </div>
+       
+            <form id="signupForm">
+                <!-- Full Name Field -->
+                <div class="input-group">
+                    <label for="fullname">Full Name</label>
+                    <input type="text" id="fullname" placeholder="Enter your full name" required>
+                </div>
+
+                <!-- Email Field -->
+                <div class="input-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" placeholder="Enter your email" required>
+                </div>
+
+                <!-- Password Field -->
+                <div class="input-group">
+                    <label for="password">Password</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="password" placeholder="Create a password" required>
+                        <i class="fa-regular fa-eye-slash toggle-password"></i>
+                    </div>
+                </div>
+
+                <!-- Confirm Password Field -->
+                <div class="input-group">
+                    <label for="confirm-password">Confirm Password</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="confirm-password" placeholder="Confirm your password" required>
+                        <i class="fa-regular fa-eye-slash toggle-password"></i>
+                    </div>
+                </div>
+
+                <!-- Register Button -->
+                <button type="submit" class="btn-submit signup-btn-spacing">Register</button>
+            </form>
+
+            <!-- Footer Link -->
+            <p class="signup-footer">Already have an account? <a href="login.html">Sign In</a></p>
+        </div>
+    </div>
+
+   <script>
+    // Toggle Password
+    const togglePasswordIcons =
+        document.querySelectorAll(
+            '.toggle-password'
+        );
+
+    togglePasswordIcons.forEach(
+        icon => {
+
+        icon.addEventListener(
+            'click',
+            function () {
+
+            const passwordInput =
+                this.previousElementSibling;
+
+            if (
+                passwordInput.type
+                === 'password'
+            ) {
+
+                passwordInput.type =
+                    'text';
+
+                this.classList.remove(
+                    'fa-eye-slash'
+                );
+
+                this.classList.add(
+                    'fa-eye'
+                );
+
+            } else {
+
+                passwordInput.type =
+                    'password';
+
+                this.classList.remove(
+                    'fa-eye'
+                );
+
+                this.classList.add(
+                    'fa-eye-slash'
+                );
+            }
+        });
+    });
+
+    // Signup Form
+    const signupForm =
+        document.getElementById(
+            "signupForm"
+        );
+
+    signupForm.addEventListener(
+        "submit",
+        async function(e){
+
+        e.preventDefault();
+
+        const fullname =
+            document.getElementById(
+                "fullname"
+            ).value;
+
+        const email =
+            document.getElementById(
+                "email"
+            ).value;
+
+        const password =
+            document.getElementById(
+                "password"
+            ).value;
+
+        const confirmPassword =
+            document.getElementById(
+                "confirm-password"
+            ).value;
+
+        // Password Match Check
+        if(
+            password !==
+            confirmPassword
+        ){
+            alert(
+                "Passwords do not match ❌"
+            );
+            return;
+        }
+
+        try {
+
+            const response =
+                await fetch(
+                "http://localhost:5000/signup",
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type":
+                        "application/json"
+                    },
+
+                    body:
+                    JSON.stringify({
+                        fullname,
+                        email,
+                        password
+                    })
+                });
+
+            const data =
+                await response.json();
+
+            if(response.ok){
+
+                alert(
+                    "Account Created ✅"
+                );
+
+                window.location.href =
+                    "login.html";
+
+            } else {
+
+                alert(
+                    data.message
+                );
+            }
+
+        } catch(error){
+
+            console.log(error);
+
+            alert(
+                "Server connection failed ❌"
+            );
+        }
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,2410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartTrip AI - Premium AI Travel Planner</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght=300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            scroll-behavior: smooth;
+            background-color: #ffffff; /* Clean White Base Background */
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(237, 233, 254, 0.6);
+        }
+        
+        /* Hero background sliding layers style setup */
+        .hero-slide {
+            transition: opacity 1.5s ease-in-out, transform 7s ease-in-out;
+            transform: scale(1);
+        }
+        .hero-slide.zoom-active {
+            transform: scale(1.08); /* Slow, high-end Ken Burns zoom effect */
+        }
+
+        /* Purple & Sky Blue Gradients */
+        .bg-gradient-brand {
+            background: linear-gradient(135deg, #7c3aed 0%, #0ea5e9 100%); /* Deep Violet to Sky Blue */
+        }
+        .bg-gradient-brand:hover {
+            background: linear-gradient(135deg, #6d28d9 0%, #0284c7 100%);
+        }
+        .bg-gradient-violet-sky {
+            background: linear-gradient(135deg, #c084fc 0%, #38bdf8 100%);
+        }
+        
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Hardware-Accelerated Page Navigation Transition Animation */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px) scale(0.995);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        .page-node {
+            display: none;
+        }
+        .page-node.active {
+            display: block;
+            animation: fadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Touch & Hover Feedback Animation for Home Page Icons */
+        #page-home i {
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease;
+            display: inline-block;
+        }
+        #page-home i:hover, 
+        #page-home i:active {
+            transform: scale(1.25) translateY(-2px) rotate(4deg);
+        }
+        
+        /* Dark mode overrides */
+        .dark-mode {
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+        .dark-mode .hero-overlay {
+            background-image: linear-gradient(180deg, rgba(15, 23, 42, 0.4) 0%, #0f172a 100%) !important;
+        }
+        .dark-mode .glass {
+            background: rgba(30, 41, 59, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            color: #f8fafc;
+        }
+        .dark-mode .text-gray-600 { color: #cbd5e1; }
+        .dark-mode .text-gray-500 { color: #94a3b8; }
+        .dark-mode .text-gray-700 { color: #e2e8f0; }
+        .dark-mode .text-gray-900 { color: #ffffff; }
+        .dark-mode .bg-white { background-color: #1e293b; }
+        .dark-mode input, .dark-mode select, .dark-mode textarea {
+            background-color: #334155 !important;
+            color: white !important;
+            border-color: #475569 !important;
+        }
+    </style>
+</head>
+<body class="transition-colors duration-300 overflow-x-hidden text-gray-800">
+
+    <!-- Navbar Sticky Transparent Frame -->
+    <nav class="fixed top-0 left-0 right-0 z-50 glass transition-all duration-300 m-4 rounded-2xl shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center cursor-pointer" onclick="showPage('home')">
+                    <span class="text-2xl font-extrabold tracking-tight flex items-center gap-2">
+                        <div class="bg-gradient-brand w-9 h-9 rounded-xl flex items-center justify-center text-white text-base shadow-sm">
+                            <i class="fa-solid fa-plane-departure"></i>
+                        </div>
+                        <div class="flex flex-col line-height-none">
+                            <span class="text-gray-900 font-extrabold text-xl leading-none">SmartTrip <span class="text-sky-500">AI</span></span>
+                            <span class="text-[9px] text-gray-400 font-medium tracking-tight">Plan Smarter. Travel Better.</span>
+                        </div>
+                    </span>
+                </div>
+                
+                <!-- Navigation Links -->
+                <div class="hidden md:flex items-center space-x-1 lg:space-x-4">
+                    <button id="nav-home" onclick="showPage('home')" class="nav-btn px-3 py-2 rounded-xl text-sm font-semibold text-violet-700 bg-violet-50 transition-all duration-200">Home</button>
+                    <button id="nav-destinations" onclick="showPage('destinations')" class="nav-btn px-3 py-2 rounded-xl text-sm font-semibold text-gray-700 hover:text-sky-600 hover:bg-sky-50/40 transition-all duration-200">Destinations</button>
+                    <button id="nav-ai-planner" onclick="showPage('ai-planner')" class="nav-btn px-3 py-2 rounded-xl text-sm font-semibold text-gray-700 hover:text-sky-600 hover:bg-sky-50/40 transition-all duration-200 flex items-center gap-1"><i class="fa-solid fa-sparkles text-sky-500"></i> AI Planner</button>
+                    <button id="nav-itinerary" onclick="showPage('itinerary')" class="nav-btn px-3 py-2 rounded-xl text-sm font-semibold text-gray-700 hover:text-sky-600 hover:bg-sky-50/40 transition-all duration-200">Itinerary</button>
+                    <button id="nav-budget" onclick="showPage('budget')" class="nav-btn px-3 py-2 rounded-xl text-sm font-semibold text-gray-700 hover:text-sky-600 hover:bg-sky-50/40 transition-all duration-200">Budget Planner</button>
+                    <button id="nav-about" onclick="showPage('about')" class="nav-btn px-3 py-2 rounded-xl text-sm font-semibold text-gray-700 hover:text-gray-900 hover:bg-slate-50 transition-all duration-200">About Us</button>
+                </div>
+
+                <!-- Actions -->
+                <div class="hidden md:flex items-center space-x-3">
+                    <button class="p-2 text-gray-500 hover:text-violet-600 transition-colors relative" title="Wishlist">
+                        <i class="fa-regular fa-heart text-xl"></i>
+                    </button>
+                    <button onclick="toggleDarkMode()" class="p-2 text-gray-500 hover:text-amber-500 transition-colors" title="Toggle Theme">
+                        <i id="theme-icon" class="fa-solid fa-moon text-xl"></i>
+                    </button>
+                    <!-- Log In Button -->
+                    <button onclick="window.location.href='login.html'" class="bg-sky-50 text-sky-700 border border-sky-100 hover:bg-sky-100 px-4 py-2 rounded-xl font-bold text-sm shadow-sm transition-all duration-300 flex items-center gap-2 cursor-pointer">
+                        <i class="fa-regular fa-user"></i> Login
+                    </button>
+                    <!-- Sign Up Button -->
+                    <button onclick="window.location.href='account.html'" class="bg-gradient-brand text-white hover:opacity-95 px-4 py-2 rounded-xl font-bold text-sm shadow-md transition-all duration-300 flex items-center gap-1 cursor-pointer">
+                        Sign Up
+                    </button>
+                </div>
+
+                <!-- Mobile menu button -->
+                <div class="md:hidden flex items-center gap-3">
+                    <button onclick="toggleDarkMode()" class="p-2 text-gray-500 hover:text-amber-500 transition-colors">
+                        <i id="theme-icon-mobile" class="fa-solid fa-moon text-lg"></i>
+                    </button>
+                    <button onclick="toggleMobileMenu()" class="text-gray-700 hover:text-violet-600 p-2 rounded-xl bg-slate-100/50">
+                        <i id="menu-icon" class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Stack -->
+        <div id="mobile-menu" class="hidden md:hidden px-4 pt-2 pb-4 space-y-1 border-t border-gray-100 bg-white/95 rounded-b-2xl">
+            <button onclick="showPage('home')" class="block w-full text-left px-3 py-2.5 rounded-xl text-base font-medium text-violet-600 bg-violet-50">Home</button>
+            <button onclick="showPage('destinations')" class="block w-full text-left px-3 py-2.5 rounded-xl text-base font-medium text-gray-700 hover:bg-slate-50">Destinations</button>
+            <button onclick="showPage('ai-planner')" class="block w-full text-left px-3 py-2.5 rounded-xl text-base font-medium text-violet-600 hover:bg-violet-50">AI Planner</button>
+            <button onclick="showPage('itinerary')" class="block w-full text-left px-3 py-2.5 rounded-xl text-base font-medium text-violet-600 hover:bg-violet-50">Itinerary</button>
+            <button onclick="showPage('budget')" class="block w-full text-left px-3 py-2.5 rounded-xl text-base font-medium text-violet-600 hover:bg-violet-50">Budget Planner</button>
+            <button onclick="showPage('about')" class="block w-full text-left px-3 py-2.5 rounded-xl text-base font-medium text-gray-700 hover:bg-slate-50">About Us</button>
+            <div class="pt-4 border-t border-gray-100 flex items-center gap-2">
+                <button onclick="window.location.href='login.html'" class="bg-sky-50 text-sky-600 border border-sky-200 w-1/2 py-2.5 rounded-xl font-bold text-center text-sm shadow-md">Login</button>
+                <button onclick="window.location.href='account.html'" class="bg-gradient-brand text-white w-1/2 py-2.5 rounded-xl font-bold text-center text-sm shadow-md">Sign Up</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="pt-20"></div>
+
+    <!-- ==================== HOME PAGE ==================== -->
+    <div id="page-home" class="page-node active">
+        
+        <!-- Hero Section with Cross-fade Slideshow Background -->
+        <section class="relative overflow-hidden pt-20 pb-28 px-4 sm:px-6 lg:px-8 text-center min-h-[480px] flex items-center justify-center">
+            
+            <!-- Loop Slideshow Frame -->
+            <div class="absolute inset-0 z-0 overflow-hidden">
+                <!-- Color Overlay Filter (Adapts to Dark/Light theme) -->
+                <div class="hero-overlay absolute inset-0 bg-gradient-to-b from-white/10 via-violet-50/45 to-white z-10 transition-all duration-300"></div>
+                
+                <!-- Individual Slides -->
+                <div class="hero-slide absolute inset-0 bg-cover bg-center opacity-100" style="background-image: url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=80');"></div>
+                <div class="hero-slide absolute inset-0 bg-cover bg-center opacity-0" style="background-image: url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1920&q=80');"></div>
+                <div class="hero-slide absolute inset-0 bg-cover bg-center opacity-0" style="background-image: url('https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1920&q=80');"></div>
+                <div class="hero-slide absolute inset-0 bg-cover bg-center opacity-0" style="background-image: url('https://images.unsplash.com/photo-1544644181-1484b3fdfc62?auto=format&fit=crop&w=1920&q=80');"></div>
+            </div>
+
+            <!-- Foreground Hero Contents -->
+            <div class="max-w-4xl mx-auto space-y-6 relative z-20">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-violet-100 text-violet-700 text-xs font-bold shadow-sm animate-pulse">
+                    AI Powered Travel Planner ✨
+                </span>
+                <h1 class="text-4xl sm:text-5xl md:text-6xl font-black text-gray-900 tracking-tight leading-tight">
+                    Plan Your Dream Trip <br>with <span class="text-violet-600">AI Magic</span>
+                </h1>
+                <p class="text-base text-gray-600 max-w-xl mx-auto font-medium">
+                    Discover amazing destinations, smart itineraries and perfect plans – all in one place.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center pt-2">
+                    <button onclick="showPage('ai-planner')" class="bg-gradient-brand text-white px-6 py-3.5 rounded-2xl font-bold shadow-lg shadow-violet-200 hover:scale-[1.02] transition-all flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Plan My Trip
+                    </button>
+                    <button onclick="showPage('destinations')" class="bg-white text-gray-900 px-6 py-3.5 rounded-2xl font-bold shadow-md hover:bg-violet-50 hover:text-violet-700 transition-all flex items-center justify-center gap-2 border border-slate-100 cursor-pointer">
+                        <i class="fa-solid fa-circle-play text-violet-600"></i> Explore Now
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Smart Search Pill Frame (Cleanly Overlapping the Hero) -->
+        <section class="max-w-6xl mx-auto px-4 -mt-16 relative z-20">
+            <div class="bg-white/95 backdrop-blur-md p-4 rounded-full shadow-2xl border border-violet-100 hidden lg:block">
+                <div class="grid grid-cols-12 gap-2 items-center divide-x divide-violet-100">
+                    <div class="col-span-3 pl-4 flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-violet-50 text-violet-600 flex items-center justify-center shadow-inner"><i class="fa-solid fa-location-dot"></i></div>
+                        <div class="w-full">
+                            <label class="text-[11px] font-bold text-violet-500 uppercase tracking-wider block">Where to?</label>
+                            <input id="quick-dest" type="text" placeholder="Search destinations" class="bg-violet-50/50 border border-violet-100 rounded-lg px-2 py-0.5 text-sm font-semibold text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-violet-400 w-full">
+                        </div>
+                    </div>
+                    <div class="col-span-2 pl-4 flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-sky-50 text-sky-500 flex items-center justify-center shadow-inner"><i class="fa-solid fa-calendar-days"></i></div>
+                        <div class="w-full">
+                            <label class="text-[11px] font-bold text-sky-500 uppercase tracking-wider block">Check-in</label>
+                            <input type="text" placeholder="Select date" class="bg-sky-50/50 border border-sky-100 rounded-lg px-2 py-0.5 text-sm font-semibold text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-sky-400 w-full" onfocus="(this.type='date')">
+                        </div>
+                    </div>
+                    <div class="col-span-2 pl-4 flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-sky-50 text-sky-500 flex items-center justify-center shadow-inner"><i class="fa-solid fa-calendar-check"></i></div>
+                        <div class="w-full">
+                            <label class="text-[11px] font-bold text-sky-500 uppercase tracking-wider block">Check-out</label>
+                            <input type="text" placeholder="Select date" class="bg-sky-50/50 border border-sky-100 rounded-lg px-2 py-0.5 text-sm font-semibold text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-sky-400 w-full" onfocus="(this.type='date')">
+                        </div>
+                    </div>
+                    <div class="col-span-2 pl-4 flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-violet-50 text-violet-600 flex items-center justify-center shadow-inner"><i class="fa-solid fa-user-group"></i></div>
+                        <div class="w-full">
+                            <label class="text-[11px] font-bold text-violet-500 uppercase tracking-wider block">Travelers</label>
+                            <select class="bg-violet-50/50 border border-violet-100 rounded-lg px-2 py-0.5 text-sm font-semibold text-gray-800 focus:outline-none focus:ring-1 focus:ring-violet-400 w-full appearance-none cursor-pointer">
+                                <option>1 Traveler</option>
+                                <option>2 Travelers</option>
+                                <option>Family Room</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-span-3 flex justify-end pr-1">
+                        <button onclick="triggerQuickSearch()" class="bg-gradient-brand text-white py-3.5 px-6 rounded-full font-bold text-sm shadow-md flex items-center justify-center gap-2 w-full cursor-pointer">
+                            <i class="fa-solid fa-magnifying-glass"></i> Search Trips
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mobile Fallback for search themed to light violet -->
+            <div class="bg-white p-5 rounded-3xl shadow-xl border border-violet-200 block lg:hidden space-y-4">
+                <input id="quick-dest-mobile" type="text" placeholder="Where to?" class="w-full bg-violet-50/50 border border-violet-100 rounded-xl py-3 px-4 text-sm font-medium focus:ring-2 focus:ring-violet-400 focus:outline-none">
+                <div class="grid grid-cols-2 gap-2">
+                    <input type="date" class="w-full bg-violet-50/50 border border-violet-100 rounded-xl py-3 px-3 text-sm font-medium focus:ring-2 focus:ring-violet-400 focus:outline-none">
+                    <input type="date" class="w-full bg-violet-50/50 border border-violet-100 rounded-xl py-3 px-3 text-sm font-medium focus:ring-2 focus:ring-violet-400 focus:outline-none">
+                </div>
+                <button onclick="triggerQuickSearchMobile()" class="w-full bg-gradient-brand text-white py-3 rounded-xl font-bold text-sm shadow-md cursor-pointer">Search Trips</button>
+            </div>
+        </section>
+
+        <!-- Statistics Strip Section (Structured sequentially underneath search pill) -->
+        <section class="max-w-4xl mx-auto px-4 mt-8 relative z-20 hidden md:block">
+            <div class="bg-white/90 backdrop-blur-md rounded-3xl p-5 shadow-xl border border-violet-100 grid grid-cols-4 gap-4 divide-x divide-slate-100">
+                <div class="flex items-center gap-3 justify-center">
+                    <div class="text-sky-500 text-2xl"><i class="fa-solid fa-plane"></i></div>
+                    <div class="text-left">
+                        <p class="font-black text-gray-900 text-lg leading-tight">500+</p>
+                        <p class="text-[11px] text-violet-600 font-bold uppercase tracking-wide">Destinations</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3 justify-center">
+                    <div class="text-sky-500 text-2xl"><i class="fa-solid fa-face-smile"></i></div>
+                    <div class="text-left">
+                        <p class="font-black text-gray-900 text-lg leading-tight">10K+</p>
+                        <p class="text-[11px] text-violet-600 font-bold uppercase tracking-wide">Happy Travelers</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3 justify-center">
+                    <div class="text-sky-500 text-2xl"><i class="fa-solid fa-earth-americas"></i></div>
+                    <div class="text-left">
+                        <p class="font-black text-gray-900 text-lg leading-tight">120+</p>
+                        <p class="text-[11px] text-violet-600 font-bold uppercase tracking-wide">Countries</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3 justify-center">
+                    <div class="text-sky-500 text-2xl"><i class="fa-solid fa-star"></i></div>
+                    <div class="text-left">
+                        <p class="font-black text-gray-900 text-lg leading-tight">4.8/5</p>
+                        <p class="text-[11px] text-violet-600 font-bold uppercase tracking-wide">User Rating</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Mood Based Trip Recommendation Section -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="text-center max-w-xl mx-auto mb-10 bg-white/60 p-4 rounded-2xl backdrop-blur-md">
+                <h2 class="text-3xl font-extrabold text-gray-900 tracking-tight">What's Your Current <span class="text-violet-600">Travel Mood</span>?</h2>
+                <p class="text-gray-500 mt-2">Pick a vibe that fits your headspace and watch our AI align the perfect destinations.</p>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
+                <!-- Relax Mood -->
+                <div onclick="generateTripWithMood('Relax')" class="cursor-pointer group bg-white/90 hover:bg-violet-50 border border-violet-100 p-6 rounded-2xl text-center shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300">
+                    <div class="w-14 h-14 bg-violet-500 text-white text-2xl rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-md group-hover:scale-110 transition-transform">🏝️</div>
+                    <h3 class="font-bold text-gray-900">Relax</h3>
+                    <p class="text-xs text-violet-700 font-medium mt-1">Beaches & Resorts</p>
+                </div>
+                <!-- Adventure Mood -->
+                <div onclick="generateTripWithMood('Adventure')" class="cursor-pointer group bg-white/90 hover:bg-violet-50 border border-violet-100 p-6 rounded-2xl text-center shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300">
+                    <div class="w-14 h-14 bg-sky-500 text-white text-2xl rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-md group-hover:scale-110 transition-transform">🥾</div>
+                    <h3 class="font-bold text-gray-900">Adventure</h3>
+                    <p class="text-xs text-sky-700 font-medium mt-1">Trekking & Hiking</p>
+                </div>
+                <!-- Romantic Mood -->
+                <div onclick="generateTripWithMood('Romantic')" class="cursor-pointer group bg-white/90 hover:bg-violet-50 border border-violet-100 p-6 rounded-2xl text-center shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300">
+                    <div class="w-14 h-14 bg-violet-400 text-white text-2xl rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-md group-hover:scale-110 transition-transform">💖</div>
+                    <h3 class="font-bold text-gray-900">Romantic</h3>
+                    <p class="text-xs text-violet-700 font-medium mt-1">Couple Escapes</p>
+                </div>
+                <!-- Happy Mood -->
+                <div onclick="generateTripWithMood('Happy')" class="cursor-pointer group bg-white/90 hover:bg-violet-50 border border-violet-100 p-6 rounded-2xl text-center shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300">
+                    <div class="w-14 h-14 bg-sky-400 text-white text-2xl rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-md group-hover:scale-110 transition-transform">🎡</div>
+                    <h3 class="font-bold text-gray-900">Happy Vibe</h3>
+                    <p class="text-xs text-sky-700 font-medium mt-1">Fun activities</p>
+                </div>
+                <!-- Solo Mood -->
+                <div onclick="generateTripWithMood('Solo')" class="cursor-pointer group bg-white/90 hover:bg-violet-50 border border-violet-100 p-6 rounded-2xl text-center shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300">
+                    <div class="w-14 h-14 bg-violet-500 text-white text-2xl rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-md group-hover:scale-110 transition-transform">🎒</div>
+                    <h3 class="font-bold text-gray-900">Solo Mood</h3>
+                    <p class="text-xs text-violet-700 font-medium mt-1">Backpacking Hubs</p>
+                </div>
+                <!-- Family Mood -->
+                <div onclick="generateTripWithMood('Family')" class="cursor-pointer group bg-white/90 hover:bg-violet-50 border border-violet-100 p-6 rounded-2xl text-center shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300">
+                    <div class="w-14 h-14 bg-sky-500 text-white text-2xl rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-md group-hover:scale-110 transition-transform">👨‍👩‍👧‍👦</div>
+                    <h3 class="font-bold text-gray-900">Family Vibe</h3>
+                    <p class="text-xs text-sky-700 font-medium mt-1">Family Friendly</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- What Our Website Does Section -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-t border-slate-100">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                <div class="lg:col-span-6 space-y-6">
+                    <span class="text-violet-700 font-bold text-xs uppercase tracking-wider bg-violet-50 px-3 py-1.5 rounded-full">Automated Itinerary Synthesis</span>
+                    <h2 class="text-3xl font-extrabold text-gray-900 tracking-tight leading-tight">What SmartTrip AI Does</h2>
+                    <p class="text-sm text-gray-500 leading-relaxed">
+                        SmartTrip AI parses destination databases, regional traffic parameters, and weather alerts to organize logical travel itineraries. Instead of searching through unstructured web reviews, our interface provides a unified panel to map route pacing, track travel expenses, and manage check-lists dynamically.
+                    </p>
+                    <p class="text-sm text-gray-500 leading-relaxed">
+                        Specify target regions and mood directions to generate structured timeline models that serve as immediate foundations for real-world travel planning.
+                    </p>
+                    <div class="pt-4">
+                        <button onclick="showPage('ai-planner')" class="bg-gradient-brand text-white px-6 py-3 rounded-xl font-bold text-xs shadow-md cursor-pointer">
+                            Try the Generator <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-3">
+                        <div class="w-10 h-10 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center text-lg"><i class="fa-solid fa-compass"></i></div>
+                        <h3 class="font-bold text-gray-900 text-sm">Pathfinding Algorithms</h3>
+                        <p class="text-xs text-gray-500 leading-relaxed">Arranges daily transits in a logical spatial order to minimize back-tracking errors.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-3">
+                        <div class="w-10 h-10 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center text-lg"><i class="fa-solid fa-wallet"></i></div>
+                        <h3 class="font-bold text-gray-900 text-sm">Expensing Ledger</h3>
+                        <p class="text-xs text-gray-500 leading-relaxed">Maintains absolute limit tracking to coordinate transit and boarding costs.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Core Features Section -->
+        <section class="bg-slate-50/50 py-16 border-y border-slate-100">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-xl mx-auto mb-12">
+                    <span class="text-violet-700 font-bold text-xs uppercase tracking-wider bg-violet-50 px-3 py-1.5 rounded-full">Platform Ecosystem</span>
+                    <h2 class="text-3xl font-extrabold text-gray-900 mt-4 tracking-tight">Features Built to Streamline Your Journey</h2>
+                    <p class="text-gray-500 text-xs mt-2">Functional modules built to reduce decision-fatigue and secure practical routes.</p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="bg-white p-8 rounded-3xl border border-slate-100 shadow-sm space-y-4">
+                        <div class="w-12 h-12 bg-violet-100 text-violet-700 rounded-2xl flex items-center justify-center text-xl"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                        <h3 class="font-bold text-gray-900 text-base">Preference-Driven Generation</h3>
+                        <p class="text-xs text-gray-500 leading-relaxed">Aligns routes to specific travel criteria—such as romantic couple paces, intense trekking paths, or kid-friendly coastal activities.</p>
+                    </div>
+                    <div class="bg-white p-8 rounded-3xl border border-slate-100 shadow-sm space-y-4">
+                        <div class="w-12 h-12 bg-violet-100 text-violet-700 rounded-2xl flex items-center justify-center text-xl"><i class="fa-solid fa-calculator"></i></div>
+                        <h3 class="font-bold text-gray-900 text-base">Dynamic Budget Ledger</h3>
+                        <p class="text-xs text-gray-500 leading-relaxed">Logs daily transactions by categories (meals, lodging, transport) to evaluate spending behaviors against an active preset threshold.</p>
+                    </div>
+                    <div class="bg-white p-8 rounded-3xl border border-slate-100 shadow-sm space-y-4">
+                        <div class="w-12 h-12 bg-violet-100 text-violet-700 rounded-2xl flex items-center justify-center text-xl"><i class="fa-solid fa-list-check"></i></div>
+                        <h3 class="font-bold text-gray-900 text-base">Active Timeline Editing</h3>
+                        <p class="text-xs text-gray-500 leading-relaxed">Allows manual activity additions, custom time allocations, and checkmark validation over your exported itinerary.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Why Choose Us Section -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                <div class="lg:col-span-5 space-y-6 order-last lg:order-first">
+                    <div class="space-y-4">
+                        <div class="flex items-start gap-4">
+                            <div class="w-8 h-8 rounded-lg bg-violet-100 text-violet-700 flex items-center justify-center shrink-0 text-xs font-bold"><i class="fa-solid fa-check"></i></div>
+                            <div>
+                                <h4 class="font-bold text-gray-900 text-sm">No Artificial Markups</h4>
+                                <p class="text-xs text-gray-500 mt-1">We operate as a planning tool, not an intermediary vendor, ensuring objective cost and rating presentations.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <div class="w-8 h-8 rounded-lg bg-violet-100 text-violet-700 flex items-center justify-center shrink-0 text-xs font-bold"><i class="fa-solid fa-check"></i></div>
+                            <div>
+                                <h4 class="font-bold text-gray-900 text-sm">Unified Interface Navigation</h4>
+                                <p class="text-xs text-gray-500 mt-1">Consolidates maps, calendars, weather advisories, packing indices, and budgets under a single browser tab.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <div class="w-8 h-8 rounded-lg bg-violet-100 text-violet-700 flex items-center justify-center shrink-0 text-xs font-bold"><i class="fa-solid fa-check"></i></div>
+                            <div>
+                                <h4 class="font-bold text-gray-900 text-sm">Responsive Offline Capabilities</h4>
+                                <p class="text-xs text-gray-500 mt-1">Retains plan accessibility inside browser storage caches so timelines load securely without cellular coverage.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="lg:col-span-7 space-y-6">
+                    <span class="text-violet-700 font-bold text-xs uppercase tracking-wider bg-violet-50 px-3 py-1.5 rounded-full">The SmartTrip Difference</span>
+                    <h2 class="text-3xl font-extrabold text-gray-900 tracking-tight leading-tight">Why Choose SmartTrip AI</h2>
+                    <p class="text-sm text-gray-500 leading-relaxed">
+                        Standard travel booking portals focus on transactional volumes, pushing sponsored resorts and cluttered promotional guides. SmartTrip AI approaches destination analysis from a logic standpoint. Our motive is to simplify the discovery process, equipping you with unbiased schedules and structured ledger cards.
+                    </p>
+                    <p class="text-sm text-gray-500 leading-relaxed">
+                        Whether adjusting a weekend coastal getaway or coordinating a multifaceted mountain traversal, our planning modules adapt to real-world parameters seamlessly.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Popular Destinations Section -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-t border-slate-100">
+            <div class="flex items-center justify-between mb-8 bg-white/60 p-4 rounded-2xl backdrop-blur-md">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl text-violet-600"><i class="fa-solid fa-sparkles"></i></span>
+                    <h2 class="text-2xl font-extrabold text-gray-900">Popular Destinations</h2>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
+                <!-- Bali Card -->
+                <div class="bg-white rounded-3xl overflow-hidden shadow-md border border-slate-100 p-2 group flex flex-col justify-between">
+                    <div class="relative h-40 sm:h-48 rounded-2xl overflow-hidden bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=400&q=80');">
+                        <span class="absolute top-2 left-2 bg-violet-600 text-white px-2.5 py-1 rounded-xl text-[10px] font-bold shadow-sm">Beach</span>
+                    </div>
+                    <div class="p-3">
+                        <h3 class="font-bold text-sm sm:text-base text-gray-900"><i class="fa-solid fa-location-dot text-violet-600 mr-1 text-xs"></i> Bali, Indonesia</h3>
+                        <div class="flex items-center gap-1 text-[11px] text-amber-500 font-bold mt-1">
+                            <i class="fa-solid fa-star"></i> 4.8 <span class="text-gray-400 font-normal">(2.3k reviews)</span>
+                        </div>
+                        <button onclick="loadDemoItinerary('Bali')" class="w-full mt-3 bg-violet-50 hover:bg-violet-600 hover:text-white text-violet-700 font-bold text-xs py-2 rounded-xl transition-colors cursor-pointer">Explore</button>
+                    </div>
+                </div>
+
+                <!-- Munnar Card (With beautiful Tea Garden Image) -->
+                <div class="bg-white rounded-3xl overflow-hidden shadow-md border border-slate-100 p-2 group flex flex-col justify-between">
+                    <div class="relative h-40 sm:h-48 rounded-2xl overflow-hidden bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1516690561799-46d8f74f90f6?auto=format&fit=crop&w=400&q=80');">
+                        <span class="absolute top-2 left-2 bg-violet-600 text-white px-2.5 py-1 rounded-xl text-[10px] font-bold shadow-sm">Hills</span>
+                    </div>
+                    <div class="p-3">
+                        <h3 class="font-bold text-sm sm:text-base text-gray-900"><i class="fa-solid fa-location-dot text-violet-600 mr-1 text-xs"></i> Munnar, Kerala</h3>
+                        <div class="flex items-center gap-1 text-[11px] text-amber-500 font-bold mt-1">
+                            <i class="fa-solid fa-star"></i> 4.6 <span class="text-gray-400 font-normal">(1.8k reviews)</span>
+                        </div>
+                        <button onclick="loadDemoItinerary('Munnar')" class="w-full mt-3 bg-violet-50 hover:bg-violet-600 hover:text-white text-violet-700 font-bold text-xs py-2 rounded-xl transition-colors cursor-pointer">Explore</button>
+                    </div>
+                </div>
+
+                <!-- Paris Card -->
+                <div class="bg-white rounded-3xl overflow-hidden shadow-md border border-slate-100 p-2 group flex flex-col justify-between">
+                    <div class="relative h-40 sm:h-48 rounded-2xl overflow-hidden bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=400&q=80');">
+                        <span class="absolute top-2 left-2 bg-violet-600 text-white px-2.5 py-1 rounded-xl text-[10px] font-bold shadow-sm">City</span>
+                    </div>
+                    <div class="p-3">
+                        <h3 class="font-bold text-sm sm:text-base text-gray-900"><i class="fa-solid fa-location-dot text-violet-600 mr-1 text-xs"></i> Paris, France</h3>
+                        <div class="flex items-center gap-1 text-[11px] text-amber-500 font-bold mt-1">
+                            <i class="fa-solid fa-star"></i> 4.7 <span class="text-gray-400 font-normal">(2.1k reviews)</span>
+                        </div>
+                        <button onclick="loadDemoItinerary('Paris')" class="w-full mt-3 bg-violet-50 hover:bg-violet-600 hover:text-white text-violet-700 font-bold text-xs py-2 rounded-xl transition-colors cursor-pointer">Explore</button>
+                    </div>
+                </div>
+
+                <!-- Rajasthan Card (With beautiful Amber Fort Palace Image) -->
+                <div class="bg-white rounded-3xl overflow-hidden shadow-md border border-slate-100 p-2 group flex flex-col justify-between">
+                    <div class="relative h-40 sm:h-48 rounded-2xl overflow-hidden bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=400&q=80');">
+                        <span class="absolute top-2 left-2 bg-violet-600 text-white px-2.5 py-1 rounded-xl text-[10px] font-bold shadow-sm">Adventure</span>
+                    </div>
+                    <div class="p-3">
+                        <h3 class="font-bold text-sm sm:text-base text-gray-900"><i class="fa-solid fa-location-dot text-violet-600 mr-1 text-xs"></i> Rajasthan, India</h3>
+                        <div class="flex items-center gap-1 text-[11px] text-amber-500 font-bold mt-1">
+                            <i class="fa-solid fa-star"></i> 4.5 <span class="text-gray-400 font-normal">(1.6k reviews)</span>
+                        </div>
+                        <button onclick="loadDemoItinerary('Rajasthan')" class="w-full mt-3 bg-violet-50 hover:bg-violet-600 hover:text-white text-violet-700 font-bold text-xs py-2 rounded-xl transition-colors cursor-pointer">Explore</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Traveler Reviews Section -->
+        <section class="bg-slate-50/50 py-16 border-t border-slate-100">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-xl mx-auto mb-12">
+                    <span class="text-violet-700 font-bold text-xs uppercase tracking-wider bg-violet-50 px-3 py-1.5 rounded-full">Community Logs</span>
+                    <h2 class="text-3xl font-extrabold text-gray-900 mt-4 tracking-tight">Logged Experiences from Verified Explorers</h2>
+                    <p class="text-gray-500 text-xs mt-2">Read how travelers use our dynamic layouts to organize their road-trips and city walks.</p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex flex-col justify-between">
+                        <div class="space-y-3">
+                            <div class="flex items-center gap-1 text-amber-500 text-xs"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+                            <p class="text-xs text-gray-500 italic leading-relaxed">"Instead of bouncing between spreadsheet lists and maps, I mapped our 5-day Munnar trek. The pace calibration aligned with our hiking limits, and the packing list was a helpful reference."</p>
+                        </div>
+                        <div class="flex items-center gap-3 pt-6 border-t border-slate-50 mt-6">
+                            <div class="w-9 h-9 rounded-full bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80');"></div>
+                            <div>
+                                <h4 class="font-bold text-gray-900 text-xs">Ananya Sen</h4>
+                                <p class="text-[10px] text-gray-400">Munnar Trekker • Mumbai</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex flex-col justify-between">
+                        <div class="space-y-3">
+                            <div class="flex items-center gap-1 text-amber-500 text-xs"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i></div>
+                            <p class="text-xs text-gray-500 italic leading-relaxed">"The expense tracker in the budget planner page was highly useful. We entered transport costs and hotel logs inline and kept a real-time eye on our limits throughout Hampi."</p>
+                        </div>
+                        <div class="flex items-center gap-3 pt-6 border-t border-slate-50 mt-6">
+                            <div class="w-9 h-9 rounded-full bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=80');"></div>
+                            <div>
+                                <h4 class="font-bold text-gray-900 text-xs">Vikram Mehta</h4>
+                                <p class="text-[10px] text-gray-400">Historical Explorer • Pune</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex flex-col justify-between">
+                        <div class="space-y-3">
+                            <div class="flex items-center gap-1 text-amber-500 text-xs"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+                            <p class="text-xs text-gray-500 italic leading-relaxed">"We generated a quiet coastal relaxation schedule for Goa. The dynamic timetable populated simple beach walks and local historical forts without oversaturating our afternoons."</p>
+                        </div>
+                        <div class="flex items-center gap-3 pt-6 border-t border-slate-50 mt-6">
+                            <div class="w-9 h-9 rounded-full bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=100&q=80');"></div>
+                            <div>
+                                <h4 class="font-bold text-gray-900 text-xs">Sarah Jenkins</h4>
+                                <p class="text-[10px] text-gray-400">Leisure Traveler • Bangalore</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Booking, Contact, & Social Section (At the bottom of the home page) -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-t border-slate-100">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+                
+                <!-- Column 1: Affiliated Partner Booking Panel -->
+                <div class="lg:col-span-4 bg-white p-6 md:p-8 rounded-3xl border border-slate-100 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-2.5 mb-4">
+                            <span class="text-violet-600 text-lg"><i class="fa-solid fa-hotel"></i></span>
+                            <h3 class="text-lg font-extrabold text-gray-900">Partner Bookings</h3>
+                        </div>
+                        <p class="text-xs text-gray-500 mb-6 leading-relaxed">Compare real-time rates and secure tickets. Your choices integrate with active travel itineraries.</p>
+                        
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-100 hover:border-violet-200 transition-all">
+                                <div class="flex items-center gap-3">
+                                    <span class="text-lg text-sky-500 flex items-center"><i class="fa-solid fa-plane"></i></span>
+                                    <span class="text-xs font-bold text-gray-900">Flights Hub</span>
+                                </div>
+                                <button onclick="triggerMockBooking('Flight')" class="bg-white text-violet-700 hover:bg-violet-600 hover:text-white transition-all text-[10px] font-bold py-1.5 px-3 rounded-lg border border-slate-200 cursor-pointer">Check Rates</button>
+                            </div>
+                            <div class="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-100 hover:border-violet-200 transition-all">
+                                <div class="flex items-center gap-3">
+                                    <span class="text-lg text-violet-600 flex items-center"><i class="fa-solid fa-bed"></i></span>
+                                    <span class="text-xs font-bold text-gray-900">Stays & Lodges</span>
+                                </div>
+                                <button onclick="triggerMockBooking('Hotel')" class="bg-white text-violet-700 hover:bg-violet-600 hover:text-white transition-all text-[10px] font-bold py-1.5 px-3 rounded-lg border border-slate-200/60 cursor-pointer">Check Rooms</button>
+                            </div>
+                            <div class="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-100 hover:border-violet-200 transition-all">
+                                <div class="flex items-center gap-3">
+                                    <span class="text-lg text-sky-500 flex items-center"><i class="fa-solid fa-car"></i></span>
+                                    <span class="text-xs font-bold text-gray-900">Car Rentals</span>
+                                </div>
+                                <button onclick="triggerMockBooking('Car Rental')" class="bg-white text-violet-700 hover:bg-violet-600 hover:text-white transition-all text-[10px] font-bold py-1.5 px-3 rounded-lg border border-slate-200/60 cursor-pointer">Check Fleets</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="booking-alert" class="hidden mt-4 p-2.5 bg-emerald-50 text-emerald-800 border border-emerald-100 rounded-xl text-[11px] font-semibold text-center">
+                        <i class="fa-solid fa-circle-check mr-1"></i> Rates loaded! Options integrated into your active planner.
+                    </div>
+                </div>
+
+                <!-- Column 2: Contact Us Form -->
+                <div class="lg:col-span-4 bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-slate-100 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-2.5 mb-4">
+                            <span class="text-violet-600 text-lg"><i class="fa-regular fa-envelope"></i></span>
+                            <h3 class="text-lg font-extrabold text-gray-900">Contact Us</h3>
+                        </div>
+                        <p class="text-xs text-gray-500 mb-4 leading-relaxed">Have questions or feedback on routing estimations? Leave your details below.</p>
+                        
+                        <form id="home-contact-form" onsubmit="handleHomeContactSubmit(event)" class="space-y-3">
+                            <div class="space-y-1">
+                                <input type="text" required placeholder="Full Name" class="w-full bg-slate-50 border border-slate-200 rounded-xl py-2 px-3 text-xs font-medium text-gray-800 focus:outline-none focus:ring-1 focus:ring-violet-500">
+                            </div>
+                            <div class="space-y-1">
+                                <input type="email" required placeholder="Email Address" class="w-full bg-slate-50 border border-slate-200 rounded-xl py-2 px-3 text-xs font-medium text-gray-800 focus:outline-none focus:ring-1 focus:ring-violet-500">
+                            </div>
+                            <div class="space-y-1">
+                                <textarea rows="3" required placeholder="Message body..." class="w-full bg-slate-50 border border-slate-200 rounded-xl py-2 px-3 text-xs font-medium text-gray-800 focus:outline-none focus:ring-1 focus:ring-violet-500"></textarea>
+                            </div>
+                            <button type="submit" class="w-full bg-gradient-brand text-white py-2.5 rounded-xl font-bold text-xs shadow-md cursor-pointer hover:opacity-95 transition-opacity">
+                                Send Message
+                            </button>
+                        </form>
+                        
+                        <div id="home-contact-success-msg" class="hidden bg-emerald-50 text-emerald-800 border border-emerald-100 p-3 rounded-xl text-[11px] font-medium text-center">
+                            <i class="fa-solid fa-circle-check mr-1"></i> Message successfully logged.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Column 3: Connect With Us (Styled identical to Contact Us section) -->
+                <div class="lg:col-span-4 bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-slate-100 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-2.5 mb-4">
+                            <span class="text-gray-600 text-lg"><i class="fa-solid fa-share-nodes"></i></span>
+                            <h3 class="text-lg font-extrabold text-gray-900">Connect With Us</h3>
+                        </div>
+                        <p class="text-xs text-gray-500 leading-relaxed mb-6">Join our social communities to receive regular packing recommendations, itinerary blueprints, and software feature updates.</p>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <a href="https://instagram.com" target="_blank" class="flex items-center gap-2.5 bg-slate-50 hover:bg-slate-100 transition-all p-2.5 rounded-xl border border-slate-200/60 text-gray-700">
+                                <span class="text-gray-500 flex items-center"><i class="fa-brands fa-instagram text-base"></i></span>
+                                <div>
+                                    <p class="text-[11px] font-bold">Instagram</p>
+                                    <p class="text-[9px] text-gray-400">@smarttrip.ai</p>
+                                </div>
+                            </a>
+                            <a href="https://twitter.com" target="_blank" class="flex items-center gap-2.5 bg-slate-50 hover:bg-slate-100 transition-all p-2.5 rounded-xl border border-slate-200/60 text-gray-700">
+                                <span class="text-gray-500 flex items-center"><i class="fa-brands fa-x-twitter text-base"></i></span>
+                                <div>
+                                    <p class="text-[11px] font-bold">Twitter / X</p>
+                                    <p class="text-[9px] text-gray-400">@smarttrip_ai</p>
+                                </div>
+                            </a>
+                            <a href="https://youtube.com" target="_blank" class="flex items-center gap-2.5 bg-slate-50 hover:bg-slate-100 transition-all p-2.5 rounded-xl border border-slate-200/60 text-gray-700">
+                                <span class="text-gray-500 flex items-center"><i class="fa-brands fa-youtube text-base"></i></span>
+                                <div>
+                                    <p class="text-[11px] font-bold">YouTube</p>
+                                    <p class="text-[9px] text-gray-400">SmartTrip Channel</p>
+                                </div>
+                            </a>
+                            <a href="https://facebook.com" target="_blank" class="flex items-center gap-2.5 bg-slate-50 hover:bg-slate-100 transition-all p-2.5 rounded-xl border border-slate-200/60 text-gray-700">
+                                <span class="text-gray-500 flex items-center"><i class="fa-brands fa-facebook text-base"></i></span>
+                                <div>
+                                    <p class="text-[11px] font-bold">Facebook</p>
+                                    <p class="text-[9px] text-gray-400">SmartTrip Page</p>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6 pt-4 border-t border-slate-200/60 flex items-center justify-between text-[11px] text-gray-500">
+                        <span>Direct support email:</span>
+                        <a href="mailto:support@smarttrip.ai" class="font-semibold underline hover:text-violet-600">support@smarttrip.ai</a>
+                    </div>
+                </div>
+                
+            </div>
+        </section>
+    </div>
+
+    <!-- ==================== DESTINATIONS PAGE ==================== -->
+    <div id="page-destinations" class="page-node max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="mb-8 bg-white/70 p-6 rounded-2xl backdrop-blur-md">
+            <h1 class="text-3xl font-extrabold text-gray-900">Explore AI Curated Hubs</h1>
+            <p class="text-gray-500">Filter and pinpoint ideal starting regions before activating the detailed generator.</p>
+        </div>
+
+        <div class="flex flex-col md:flex-row gap-4 items-center justify-between bg-white/90 p-4 rounded-2xl shadow-sm border border-violet-100 mb-8">
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar w-full md:w-auto pb-2 md:pb-0">
+                <button id="filter-all" onclick="filterCategory('all')" class="category-filter-btn bg-violet-600 text-white font-semibold text-xs px-4 py-2.5 rounded-xl whitespace-nowrap shadow-sm cursor-pointer">All Categories</button>
+                <button id="filter-beach" onclick="filterCategory('beach')" class="category-filter-btn bg-violet-50/40 text-gray-600 font-semibold text-xs px-4 py-2.5 rounded-xl whitespace-nowrap border border-violet-100 hover:bg-violet-50 hover:text-violet-700 transition-colors cursor-pointer">🏖️ Beach Vibe</button>
+                <button id="filter-mountain" onclick="filterCategory('mountain')" class="category-filter-btn bg-violet-50/40 text-gray-600 font-semibold text-xs px-4 py-2.5 rounded-xl whitespace-nowrap border border-violet-100 hover:bg-violet-50 hover:text-violet-700 transition-colors cursor-pointer">🏔️ Mountain Trails</button>
+                <button id="filter-historical" onclick="filterCategory('historical')" class="category-filter-btn bg-violet-50/40 text-gray-600 font-semibold text-xs px-4 py-2.5 rounded-xl whitespace-nowrap border border-violet-100 hover:bg-violet-50 hover:text-violet-700 transition-colors cursor-pointer">🏛️ Historical Sites</button>
+            </div>
+            <div class="relative w-full md:w-72">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-sky-500 text-sm"></i>
+                <input id="dest-search-input" onkeyup="searchDestinations()" type="text" placeholder="Filter specific hub..." class="w-full bg-violet-50/50 border border-violet-200 rounded-xl py-2 pl-10 pr-4 text-sm focus:ring-2 focus:ring-sky-400 focus:outline-none font-medium">
+            </div>
+        </div>
+
+        <!-- Comprehensive 12 Destination Grid -->
+        <div id="destinations-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- 1. Rome -->
+            <div class="dest-card bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-100 flex flex-col justify-between" data-category="historical" data-title="Rome Colosseum Italy">
+                <div>
+                    <img src="https://images.unsplash.com/photo-1544644181-1484b3fdfc62?auto=format&fit=crop&w=400&q=80" alt="Rome" class="h-48 w-full object-cover">
+                    <div class="p-4">
+                        <span class="text-[10px] uppercase font-extrabold text-violet-700 tracking-wider">Historical</span>
+                        <h3 class="font-bold text-gray-900 mt-0.5">Colosseum Echoes</h3>
+                        <p class="text-xs text-gray-400 mt-0.5"><i class="fa-solid fa-location-dot"></i> Rome, Italy</p>
+                    </div>
+                </div>
+                <div class="p-4 pt-0 border-t border-slate-50 flex items-center justify-between">
+                    <span class="text-xs font-bold text-gray-900">$640</span>
+                    <button onclick="loadDemoItinerary('Rome')" class="text-xs text-violet-700 font-bold bg-violet-50 px-3 py-1.5 rounded-lg hover:bg-violet-600 hover:text-white transition-colors cursor-pointer">Select Hub</button>
+                </div>
+            </div>
+
+            <!-- 2. Kyoto -->
+            <div class="dest-card bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-100 flex flex-col justify-between" data-category="historical" data-title="Kyoto Japan Shrines Zen">
+                <div>
+                    <img src="https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=400&q=80" alt="Kyoto" class="h-48 w-full object-cover">
+                    <div class="p-4">
+                        <span class="text-[10px] uppercase font-extrabold text-violet-700 tracking-wider">Historical</span>
+                        <h3 class="font-bold text-gray-900 mt-0.5">Shrines & Zen Gardens</h3>
+                        <p class="text-xs text-gray-400 mt-0.5"><i class="fa-solid fa-location-dot"></i> Kyoto, Japan</p>
+                    </div>
+                </div>
+                <div class="p-4 pt-0 border-t border-slate-50 flex items-center justify-between">
+                    <span class="text-xs font-bold text-gray-900">$850</span>
+                    <button onclick="loadDemoItinerary('Kyoto')" class="text-xs text-violet-700 font-bold bg-violet-50 px-3 py-1.5 rounded-lg hover:bg-violet-600 hover:text-white transition-colors cursor-pointer">Select Hub</button>
+                </div>
+            </div>
+
+            <!-- 3. Santorini -->
+            <div class="dest-card bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-100 flex flex-col justify-between" data-category="beach" data-title="Santorini Greece Aegean">
+                <div>
+                    <img src="https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=400&q=80" alt="Santorini" class="h-48 w-full object-cover">
+                    <div class="p-4">
+                        <span class="text-[10px] uppercase font-extrabold text-violet-700 tracking-wider">Beach Vibe</span>
+                        <h3 class="font-bold text-gray-900 mt-0.5">Aegean Coastal Sunsets</h3>
+                        <p class="text-xs text-gray-400 mt-0.5"><i class="fa-solid fa-location-dot"></i> Santorini, Greece</p>
+                    </div>
+                </div>
+                <div class="p-4 pt-0 border-t border-slate-50 flex items-center justify-between">
+                    <span class="text-xs font-bold text-gray-900">$920</span>
+                    <button onclick="loadDemoItinerary('Santorini')" class="text-xs text-violet-700 font-bold bg-violet-50 px-3 py-1.5 rounded-lg hover:bg-violet-600 hover:text-white transition-colors cursor-pointer">Select Hub</button>
+                </div>
+            </div>
+
+            <!-- 4. Swiss Alps -->
+            <div class="dest-card bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-100 flex flex-col justify-between" data-category="mountain" data-title="Swiss Alps Zermatt Matterhorn Mountain">
+                <div>
+                    <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=400&q=80" alt="Zermatt" class="h-48 w-full object-cover">
+                    <div class="p-4">
+                        <span class="text-[10px] uppercase font-extrabold text-violet-700 tracking-wider">Mountain Trails</span>
+                        <h3 class="font-bold text-gray-900 mt-0.5">Matterhorn Alpine Ridge</h3>
+                        <p class="text-xs text-gray-400 mt-0.5"><i class="fa-solid fa-location-dot"></i> Zermatt, Switzerland</p>
+                    </div>
+                </div>
+                <div class="p-4 pt-0 border-t border-slate-50 flex items-center justify-between">
+                    <span class="text-xs font-bold text-gray-900">$1,150</span>
+                    <button onclick="loadDemoItinerary('Swiss Alps')" class="text-xs text-violet-700 font-bold bg-violet-50 px-3 py-1.5 rounded-lg hover:bg-violet-600 hover:text-white transition-colors cursor-pointer">Select Hub</button>
+                </div>
+            </div>
+
+            <!-- 5. Reykjavik (Iceland Card Image Integrated) -->
+            <div class="dest-card bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-100 flex flex-col justify-between" data-category="mountain" data-title="Reykjavik Iceland Northern Lights Core">
+                <div>
+                    <img src="https://images.unsplash.com/photo-1483190656465-2c49e54d29f3?auto=format&fit=crop&w=400&q=80" alt="Iceland Northern Lights" class="h-48 w-full object-cover">
+                    <div class="p-4">
+                        <span class="text-[10px] uppercase font-extrabold text-violet-700 tracking-wider">Mountain Trails</span>
+                        <h3 class="font-bold text-gray-900 mt-0.5">Northern Lights Core</h3>
+                        <p class="text-xs text-gray-400 mt-0.5"><i class="fa-solid fa-location-dot"></i> Reykjavik, Iceland</p>
+                    </div>
+                </div>
+                <div class="p-4 pt-0 border-t border-slate-50 flex items-center justify-between">
+                    <span class="text-xs font-bold text-gray-900">$980</span>
+                    <button onclick="loadDemoItinerary('Reykjavik')" class="text-xs text-violet-700 font-bold bg-violet-50 px-3 py-1.5 rounded-lg hover:bg-violet-600 hover:text-white transition-colors cursor-pointer">Select Hub</button>
+                </div>
+            </div>
+
+            <!-- 6. Cairo -->
+            <div class="dest-card bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-100 flex flex-col justify-between" data-category="historical" data-title="Cairo Egypt Pyramids">
+                <div>
+                    <img src="https://images.unsplash.com/photo-1539650116574-8efeb43e2750?auto=format&fit=crop&w=400&q=80" alt="Cairo" class="h-48 w-full object-cover">
+                    <div class="p-4">
+                        <span class="text-[10px] uppercase font-extrabold text-violet-700 tracking-wider">Historical</span>
+                        <h3 class="font-bold text-gray-900 mt-0.5">Giza Pyramid Complexes</h3>
+                        <p class="text-xs text-gray-400 mt-0.5"><i class="fa-solid fa-location-dot"></i> Cairo, Egypt</p>
+                    </div>
+                </div>
+                <div class="p-4 pt-0 border-t border-slate-50 flex items-center justify-between">
+                    <span class="text-xs font-bold text-gray-900">$590</span>
+                    <button onclick="loadDemoItinerary('Cairo')" class="text-xs text-violet-700 font-bold bg-violet-50 px-3 py-1.5 rounded-lg hover:bg-violet-600 hover:text-white transition-colors cursor-pointer">Select Hub</button>
+                </div>
+            </div>
+
+            <!-- 7. Queenstown (New Zealand Card Image Integrated) -->
+            <div class="dest-card bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-100 flex flex-col justify-between" data-category="mountain" data-title="Queenstown New Zealand Lakes Mountain">
+                <div>
+                    <img src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=400&q=80" alt="New Zealand Lakes" class="h-48 w-full object-cover">
+                    <div class="p-4">
+                        <span class="text-[10px] uppercase font-extrabold text-violet-700 tracking-wider">Mountain Trails</span>
+                        <h3 class="font-bold text-gray-900 mt-0.5">Southern Lakes Fjordlands</h3>
+                        <p class="text-xs text-gray-400 mt-0.5"><i class="fa-solid fa-location-dot"></i> Queenstown, NZ</p>
+                    </div>
+                </div>
+                <div class="p-4 pt-0 border-t border-slate-50 flex items-center justify-between">
+                    <span class="text-xs font-bold text-gray-900">$1,050</span>
+                    <button onclick="loadDemoItinerary('Queenstown')" class="text-xs text-violet-700 font-bold bg-violet-50 px-3 py-1.5 rounded-lg hover:bg-violet-600 hover:text-white transition-colors cursor-pointer">Select Hub</button>
+                </div>
+            </div>
+
+            <!-- 8. Cusco -->
+            <div class="dest-card bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-100 flex flex-col justify-between" data-category="historical" data-title="Cusco Peru Machu Picchu Historical">
+                <div>
+                    <img src="https://images.unsplash.com/photo-1509216242873-7786f446f465?auto=format&fit=crop&w=400&q=80" alt="Peru" class="h-48 w-full object-cover">
+                    <div class="p-4">
+                        <span class="text-[10px] uppercase font-extrabold text-violet-700 tracking-wider">Historical</span>
+                        <h3 class="font-bold text-gray-900 mt-0.5">Machu Picchu Trails</h3>
+                        <p class="text-xs text-gray-400 mt-0.5"><i class="fa-solid fa-location-dot"></i> Cusco, Peru</p>
+                    </div>
+                </div>
+                <div class="p-4 pt-0 border-t border-slate-50 flex items-center justify-between">
+                    <span class="text-xs font-bold text-gray-900">$720</span>
+                    <button onclick="loadDemoItinerary('Cusco')" class="text-xs text-violet-700 font-bold bg-violet-50 px-3 py-1.5 rounded-lg hover:bg-violet-600 hover:text-white transition-colors cursor-pointer">Select Hub</button>
+                </div>
+            </div>
+
+            <!-- 9. Cape Town -->
+            <div class="dest-card bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-100 flex flex-col justify-between" data-category="beach" data-title="Cape Town South Africa Table Mountain Lookout Beach">
+                <div>
+                    <img src="https://images.unsplash.com/photo-1580618672591-eb180b1a973f?auto=format&fit=crop&w=400&q=80" alt="Cape Town" class="h-48 w-full object-cover">
+                    <div class="p-4">
+                        <span class="text-[10px] uppercase font-extrabold text-violet-700 tracking-wider">Beach Vibe</span>
+                        <h3 class="font-bold text-gray-900 mt-0.5">Table Mountain Lookout</h3>
+                        <p class="text-xs text-gray-400 mt-0.5"><i class="fa-solid fa-location-dot"></i> Cape Town, SA</p>
+                    </div>
+                </div>
+                <div class="p-4 pt-0 border-t border-slate-50 flex items-center justify-between">
+                    <span class="text-xs font-bold text-gray-900">$780</span>
+                    <button onclick="loadDemoItinerary('Cape Town')" class="text-xs text-violet-700 font-bold bg-violet-50 px-3 py-1.5 rounded-lg hover:bg-violet-600 hover:text-white transition-colors cursor-pointer">Select Hub</button>
+                </div>
+            </div>
+
+            <!-- 10. Alberta -->
+            <div class="dest-card bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-100 flex flex-col justify-between" data-category="mountain" data-title="Alberta Canada Banff Glacier Lakes Mountain">
+                <div>
+                    <img src="https://images.unsplash.com/photo-1483168527879-c66136b56105?auto=format&fit=crop&w=400&q=80" alt="Banff" class="h-48 w-full object-cover">
+                    <div class="p-4">
+                        <span class="text-[10px] uppercase font-extrabold text-violet-700 tracking-wider">Mountain Trails</span>
+                        <h3 class="font-bold text-gray-900 mt-0.5">Banff & Glacier Lakes</h3>
+                        <p class="text-xs text-gray-400 mt-0.5"><i class="fa-solid fa-location-dot"></i> Alberta, Canada</p>
+                    </div>
+                </div>
+                <div class="p-4 pt-0 border-t border-slate-50 flex items-center justify-between">
+                    <span class="text-xs font-bold text-gray-900">$890</span>
+                    <button onclick="loadDemoItinerary('Alberta')" class="text-xs text-violet-700 font-bold bg-violet-50 px-3 py-1.5 rounded-lg hover:bg-violet-600 hover:text-white transition-colors cursor-pointer">Select Hub</button>
+                </div>
+            </div>
+
+            <!-- 11. Maldives -->
+            <div class="dest-card bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-100 flex flex-col justify-between" data-category="beach" data-title="Maldives Male Coral Reef Overwater Resort Beach">
+                <div>
+                    <img src="https://images.unsplash.com/photo-1514282401047-d79a71a590e8?auto=format&fit=crop&w=400&q=80" alt="Maldives" class="h-48 w-full object-cover">
+                    <div class="p-4">
+                        <span class="text-[10px] uppercase font-extrabold text-violet-700 tracking-wider">Beach Vibe</span>
+                        <h3 class="font-bold text-gray-900 mt-2">Luxury Coral Reef Overwater</h3>
+                        <p class="text-xs text-gray-400 mt-0.5"><i class="fa-solid fa-location-dot"></i> Male, Maldives</p>
+                    </div>
+                </div>
+                <div class="p-4 pt-0 border-t border-slate-50 flex items-center justify-between">
+                    <span class="text-xs font-bold text-gray-900">$1,300</span>
+                    <button onclick="loadDemoItinerary('Maldives')" class="text-xs text-violet-700 font-bold bg-violet-50 px-3 py-1.5 rounded-lg hover:bg-violet-600 hover:text-white transition-colors cursor-pointer">Select Hub</button>
+                </div>
+            </div>
+
+            <!-- 12. Petra -->
+            <div class="dest-card bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-100 flex flex-col justify-between" data-category="historical" data-title="Petra Jordan Rose City Architecture Historical">
+                <div>
+                    <img src="https://images.unsplash.com/photo-1541432901042-2d8bd64b4a9b?auto=format&fit=crop&w=400&q=80" alt="Petra" class="h-48 w-full object-cover">
+                    <div class="p-4">
+                        <span class="text-[10px] uppercase font-extrabold text-violet-700 tracking-wider">Historical</span>
+                        <h3 class="font-bold text-gray-900 mt-0.5">Rose City Architecture</h3>
+                        <p class="text-xs text-gray-400 mt-0.5"><i class="fa-solid fa-location-dot"></i> Ma'an, Jordan</p>
+                    </div>
+                </div>
+                <div class="p-4 pt-0 border-t border-slate-50 flex items-center justify-between">
+                    <span class="text-xs font-bold text-gray-900">$810</span>
+                    <button onclick="loadDemoItinerary('Petra')" class="text-xs text-violet-700 font-bold bg-violet-50 px-3 py-1.5 rounded-lg hover:bg-violet-600 hover:text-white transition-colors cursor-pointer">Select Hub</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== AI PLANNER PAGE ==================== -->
+    <div id="page-ai-planner" class="page-node max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <!-- Left Side Input Setup -->
+            <div class="lg:col-span-5 bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-violet-200 space-y-6">
+                <div>
+                    <h1 class="text-2xl font-extrabold text-gray-900 flex items-center gap-2">
+                        <i class="fa-solid fa-wand-magic-sparkles text-violet-500"></i> Set AI Preferences
+                    </h1>
+                    <p class="text-xs text-gray-500 mt-1">Configure your destination metrics to construct a balanced route structure.</p>
+                </div>
+                <div class="space-y-4">
+                    <div class="space-y-1.5">
+                        <label class="text-xs font-bold text-gray-700 block">Target Destination</label>
+                        <input id="plan-dest" type="text" value="Goa" class="w-full bg-violet-50/50 border border-violet-200 rounded-xl py-3 px-4 text-sm focus:ring-2 focus:ring-violet-500 focus:outline-none font-medium text-gray-800">
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="space-y-1.5">
+                            <label class="text-xs font-bold text-gray-700 block">Primary Mood</label>
+                            <select id="plan-mood" class="w-full bg-violet-50/50 border border-violet-200 rounded-xl py-3 px-3 text-sm focus:ring-2 focus:ring-violet-500 focus:outline-none font-medium appearance-none cursor-pointer text-gray-800">
+                                <option value="Relax">Relax Mood 🏝️</option>
+                                <option value="Adventure">Adventure 🥾</option>
+                                <option value="Romantic">Romantic 💖</option>
+                                <option value="Happy">Happy Vibe 🎡</option>
+                                <option value="Solo">Solo Mood 🎒</option>
+                                <option value="Family">Family Vibe 👨‍👩‍👧‍👦</option>
+                            </select>
+                        </div>
+                        <div class="space-y-1.5">
+                            <label class="text-xs font-bold text-gray-700 block">Duration</label>
+                            <select id="plan-duration" class="w-full bg-violet-50/50 border border-violet-200 rounded-xl py-3 px-3 text-sm focus:ring-2 focus:ring-violet-500 focus:outline-none font-medium appearance-none cursor-pointer text-gray-800">
+                                <option value="3">3 Days</option>
+                                <option value="5">5 Days</option>
+                                <option value="7">7 Days</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="space-y-1.5">
+                            <label class="text-xs font-bold text-gray-700 block">Pace</label>
+                            <select id="plan-pace" class="w-full bg-violet-50/50 border border-violet-200 rounded-xl py-3 px-3 text-sm focus:ring-2 focus:ring-violet-500 focus:outline-none font-medium text-gray-800">
+                                <option value="Relaxed">Relaxed Pace</option>
+                                <option value="Moderate">Moderate Pace</option>
+                                <option value="Fast-paced">Fast-paced</option>
+                            </select>
+                        </div>
+                        <div class="space-y-1.5">
+                            <label class="text-xs font-bold text-gray-700 block">Budget Level</label>
+                            <select id="plan-budget-level" class="w-full bg-violet-50/50 border border-violet-200 rounded-xl py-3 px-3 text-sm focus:ring-2 focus:ring-violet-500 focus:outline-none font-medium text-gray-800">
+                                <option value="Budget">Value / Budget</option>
+                                <option value="Moderate">Mid-Range</option>
+                                <option value="Premium">Premium Luxury</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button onclick="triggerAiGeneration()" class="w-full bg-gradient-brand text-white py-4 rounded-xl font-bold shadow-md cursor-pointer hover:opacity-95 transition-opacity">
+                        AI Generate Custom Trip
+                    </button>
+                </div>
+            </div>
+
+            <!-- Result Showcase -->
+            <div class="lg:col-span-7 space-y-6">
+                <!-- Loading State Mock -->
+                <div id="ai-loading" class="hidden bg-white p-12 rounded-3xl text-center border border-slate-100 shadow-sm">
+                    <div class="w-16 h-16 border-4 border-violet-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+                    <p class="text-sm font-semibold text-gray-600">Structuring routes, finding hubs & preparing maps...</p>
+                </div>
+                
+                <!-- Output Box -->
+                <div id="ai-result-box" class="bg-white p-6 md:p-8 rounded-3xl border border-slate-100 shadow-sm space-y-6">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <span class="bg-violet-600 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-md uppercase">AI Generated</span>
+                            <h2 id="res-title" class="text-2xl font-extrabold text-gray-900 mt-2">Goa Relax Getaway Plan</h2>
+                            <p id="res-subtitle" class="text-xs text-gray-400 mt-1">3 Days Itinerary • Relaxed Pace • Value Budget</p>
+                        </div>
+                        <button onclick="saveToItinerary()" class="text-xs bg-violet-100 text-violet-800 px-4 py-2 rounded-xl font-bold hover:bg-violet-600 hover:text-white transition-colors cursor-pointer">
+                            <i class="fa-solid fa-bookmark mr-1"></i> Save to Itinerary
+                        </button>
+                    </div>
+                    
+                    <!-- Structured Timeline -->
+                    <div id="dynamic-itinerary-render" class="space-y-6 border-l-2 border-violet-100 pl-4 ml-2">
+                        <!-- Day 1 -->
+                        <div class="relative">
+                            <div class="absolute -left-[25px] top-1.5 w-3.5 h-3.5 bg-violet-500 rounded-full border-4 border-white shadow-sm"></div>
+                            <h4 class="font-bold text-gray-900">Day 1: Arrival & Coastal Vibe Exploration</h4>
+                            <p class="text-xs text-gray-500 mt-1">Settle into your local base accommodation. Spend the late afternoon strolling through pristine sandy shorelines, enjoying soft sunset ocean breezes, and ending with local authentic beach shack dining.</p>
+                        </div>
+                        <!-- Day 2 -->
+                        <div class="relative">
+                            <div class="absolute -left-[25px] top-1.5 w-3.5 h-3.5 bg-violet-500 rounded-full border-4 border-white shadow-sm"></div>
+                            <h4 class="font-bold text-gray-900">Day 2: Cultural Heritage & Sightseeing</h4>
+                            <p class="text-xs text-gray-500 mt-1">Embark on a relaxed historical excursion to nearby architecture, old churches, or local spice farms. Unwind with premium herbal wellness therapy programs nearby.</p>
+                        </div>
+                        <!-- Day 3 -->
+                        <div class="relative">
+                            <div class="absolute -left-[25px] top-1.5 w-3.5 h-3.5 bg-violet-500 rounded-full border-4 border-white shadow-sm"></div>
+                            <h4 class="font-bold text-gray-900">Day 3: Seaside Leisure & Departure</h4>
+                            <p class="text-xs text-gray-500 mt-1">Enjoy a morning beach yoga session, complete last-minute souvenir shopping at open-air markets, and prepare for your afternoon departure transit.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== ITINERARY PAGE ==================== -->
+    <div id="page-itinerary" class="page-node max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="mb-8 bg-white/70 p-6 rounded-2xl backdrop-blur-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <h1 class="text-3xl font-extrabold text-gray-900">My Saved Itinerary</h1>
+                <p class="text-gray-500">Organize daily transits, modify schedules, and verify checklist completion status.</p>
+            </div>
+            <button onclick="clearSavedItinerary()" class="self-start sm:self-center text-xs text-red-600 bg-red-50 hover:bg-red-500 hover:text-white px-4 py-2 rounded-xl font-bold transition-all cursor-pointer">
+                <i class="fa-regular fa-trash-can mr-1"></i> Clear Itinerary
+            </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <!-- Timeline details -->
+            <div class="lg:col-span-8 bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-slate-100 space-y-6">
+                <div class="flex items-center justify-between">
+                    <h2 id="saved-itinerary-title" class="text-xl font-bold text-gray-900 flex items-center gap-2">
+                        <i class="fa-solid fa-route text-violet-500"></i> Active Plan: Goa Relax Getaway
+                    </h2>
+                    <span id="saved-itinerary-meta" class="text-xs font-bold text-violet-700 bg-violet-50 px-2.5 py-1 rounded-lg">3 Days</span>
+                </div>
+
+                <!-- Editable Timeline Activities List -->
+                <div id="itinerary-timeline-list" class="space-y-6 relative border-l border-dashed border-gray-200 pl-6 ml-2">
+                    <!-- Day 1 Activity Row -->
+                    <div class="relative group">
+                        <div class="absolute -left-[31px] top-1 w-4 h-4 bg-violet-100 text-violet-700 border border-violet-300 rounded-full flex items-center justify-center text-[9px] font-bold">1</div>
+                        <div class="flex items-start justify-between gap-4 bg-violet-50/20 p-4 rounded-xl border border-violet-100/40">
+                            <div>
+                                <h3 class="font-bold text-gray-900 text-sm">Morning Airport Arrival & Transit check-in</h3>
+                                <p class="text-xs text-gray-500 mt-1">Coordinate terminal transport and settle in.</p>
+                            </div>
+                            <span class="text-[10px] font-bold text-violet-700 bg-violet-50 px-2 py-0.5 rounded">09:00 AM</span>
+                        </div>
+                    </div>
+                    <!-- Day 2 Activity Row -->
+                    <div class="relative group">
+                        <div class="absolute -left-[31px] top-1 w-4 h-4 bg-violet-100 text-violet-700 border border-violet-300 rounded-full flex items-center justify-center text-[9px] font-bold">2</div>
+                        <div class="flex items-start justify-between gap-4 bg-violet-50/20 p-4 rounded-xl border border-violet-100/40">
+                            <div>
+                                <h3 class="font-bold text-gray-900 text-sm">Heritage Walk & Historic Basilica Visit</h3>
+                                <p class="text-xs text-gray-500 mt-1">Explore pristine architectural spaces.</p>
+                            </div>
+                            <span class="text-[10px] font-bold text-violet-700 bg-violet-50 px-2 py-0.5 rounded">10:30 AM</span>
+                        </div>
+                    </div>
+                    <!-- Day 3 Activity Row -->
+                    <div class="relative group">
+                        <div class="absolute -left-[31px] top-1 w-4 h-4 bg-violet-100 text-violet-700 border border-violet-300 rounded-full flex items-center justify-center text-[9px] font-bold">3</div>
+                        <div class="flex items-start justify-between gap-4 bg-violet-50/20 p-4 rounded-xl border border-violet-100/40">
+                            <div>
+                                <h3 class="font-bold text-gray-900 text-sm">Local Craft Markets & Departure</h3>
+                                <p class="text-xs text-gray-500 mt-1">Acquire souvenirs and prepare for terminal checks.</p>
+                            </div>
+                            <span class="text-[10px] font-bold text-violet-700 bg-violet-50 px-2 py-0.5 rounded">02:00 PM</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Activity Adder Form -->
+                <div class="bg-violet-50/40 p-4 rounded-2xl border border-violet-100 mt-6">
+                    <h3 class="text-xs font-bold text-violet-700 uppercase tracking-wide mb-3">Add Custom Activity Node</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                        <div class="md:col-span-5">
+                            <input id="new-act-title" type="text" placeholder="Activity (e.g. Scuba diving)" class="w-full bg-white border border-violet-200 rounded-lg px-3 py-1.5 text-xs text-gray-800">
+                        </div>
+                        <div class="md:col-span-4">
+                            <input id="new-act-desc" type="text" placeholder="Brief note/location" class="w-full bg-white border border-violet-200 rounded-lg px-3 py-1.5 text-xs text-gray-800">
+                        </div>
+                        <div class="md:col-span-2">
+                            <input id="new-act-time" type="text" placeholder="e.g. 04:00 PM" class="w-full bg-white border border-violet-200 rounded-lg px-3 py-1.5 text-xs text-gray-800">
+                        </div>
+                        <div class="md:col-span-1">
+                            <button onclick="addCustomActivity()" class="w-full bg-violet-600 text-white py-1.5 rounded-lg text-xs font-bold hover:bg-violet-700 cursor-pointer">Add</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Packing Checklist & Map Mock -->
+            <div class="lg:col-span-4 space-y-6">
+                <!-- Smart Travel checklist -->
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 space-y-4">
+                    <h3 class="font-bold text-gray-900 text-base flex items-center gap-2">
+                        <i class="fa-solid fa-clipboard-check text-violet-500"></i> Packing Checklist
+                    </h3>
+                    <div id="packing-checklist-container" class="space-y-2.5">
+                        <label class="flex items-center gap-2.5 text-xs text-gray-700 font-medium cursor-pointer">
+                            <input type="checkbox" checked class="accent-violet-600 rounded"> Passport & Travel Documents
+                        </label>
+                        <label class="flex items-center gap-2.5 text-xs text-gray-700 font-medium cursor-pointer">
+                            <input type="checkbox" checked class="accent-violet-600 rounded"> Charging Bricks & Adapter
+                        </label>
+                        <label class="flex items-center gap-2.5 text-xs text-gray-700 font-medium cursor-pointer">
+                            <input type="checkbox" class="accent-violet-600 rounded"> Prescription Meds
+                        </label>
+                        <label class="flex items-center gap-2.5 text-xs text-gray-700 font-medium cursor-pointer">
+                            <input type="checkbox" class="accent-violet-600 rounded"> Appropriate Footwear
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Emergency Panel -->
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 space-y-4">
+                    <h3 class="font-bold text-gray-900 text-base flex items-center gap-2">
+                        <i class="fa-solid fa-circle-info text-violet-500"></i> Local Assist & Safety
+                    </h3>
+                    <div class="space-y-3">
+                        <div class="bg-amber-50 p-3 rounded-xl border border-amber-100 text-amber-800 text-xs">
+                            <p class="font-bold">Weather Warning Advice</p>
+                            <p class="mt-0.5">Scattering showers possible. Recommend keeping travel umbrella options handy.</p>
+                        </div>
+                        <div class="flex justify-between items-center text-xs border-b border-slate-50 pb-2">
+                            <span class="text-gray-500 font-medium">Tourism Helpline</span>
+                            <span class="font-bold text-gray-800">1363 (India)</span>
+                        </div>
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-gray-500 font-medium">SmartTrip AI Support</span>
+                            <span class="font-bold text-gray-800">support@smarttrip.ai</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== BUDGET PLANNER PAGE ==================== -->
+    <div id="page-budget" class="page-node max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="mb-8 bg-white/70 p-6 rounded-2xl backdrop-blur-md">
+            <h1 class="text-3xl font-extrabold text-gray-900">Budget Planner</h1>
+            <p class="text-gray-500">Graph allocation weights and manage realistic expense boundaries.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <!-- Summary Dashboard Card -->
+            <div class="lg:col-span-4 bg-white p-6 rounded-3xl shadow-sm border border-slate-100 space-y-6">
+                <h3 class="font-bold text-gray-900 text-base">Expense Metrics</h3>
+                
+                <div class="space-y-1">
+                    <p class="text-xs text-gray-400 font-medium uppercase">Total Allowed Limit</p>
+                    <div class="flex items-center gap-2">
+                        <span class="text-2xl font-black text-gray-900">$</span>
+                        <input id="total-budget-limit" type="number" value="1500" onchange="recalculateBudget()" class="text-2xl font-black text-gray-900 focus:outline-none w-28 bg-transparent border-b border-dashed border-gray-300">
+                    </div>
+                </div>
+
+                <!-- Visual Progress Bar -->
+                <div class="space-y-2">
+                    <div class="flex justify-between text-xs font-semibold">
+                        <span class="text-gray-500">Logged Spent</span>
+                        <span id="budget-percentage-label" class="text-violet-700 font-bold">67%</span>
+                    </div>
+                    <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
+                        <div id="budget-progress-bar" class="bg-gradient-brand h-full" style="width: 67%"></div>
+                    </div>
+                    <div class="flex justify-between text-[11px] text-gray-400">
+                        <span id="budget-spent-lbl">Total Spent: $1000</span>
+                        <span id="budget-rem-lbl">Remaining: $500</span>
+                    </div>
+                </div>
+
+                <!-- Custom Allocation Category Shares -->
+                <div class="space-y-3 pt-2 border-t border-slate-50">
+                    <h4 class="text-xs font-bold text-gray-700">Estimations by Category</h4>
+                    <div class="space-y-2 text-xs">
+                        <div class="flex justify-between items-center">
+                            <span class="flex items-center gap-1.5 text-gray-500"><i class="fa-solid fa-hotel text-amber-500 text-[10px]"></i> Accommodation</span>
+                            <span id="stat-lodging" class="font-bold text-gray-900">$450</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="flex items-center gap-1.5 text-gray-500"><i class="fa-solid fa-plane text-sky-500 text-[10px]"></i> Travel / Flights</span>
+                            <span id="stat-transit" class="font-bold text-gray-900">$350</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="flex items-center gap-1.5 text-gray-500"><i class="fa-solid fa-utensils text-sky-500 text-[10px]"></i> Dining & Meals</span>
+                            <span id="stat-meals" class="font-bold text-gray-900">$150</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="flex items-center gap-1.5 text-gray-500"><i class="fa-solid fa-ticket text-sky-500 text-[10px]"></i> Activities</span>
+                            <span id="stat-other" class="font-bold text-gray-900">$50</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Expense Records Table/Form -->
+            <div class="lg:col-span-8 bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-slate-100 space-y-6">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-bold text-gray-900 text-lg">Expense Entries</h3>
+                    <span class="text-xs text-gray-400 font-medium">Verify daily transaction ledger below.</span>
+                </div>
+
+                <!-- Add Expense Inline Input Field Row -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 bg-violet-50/30 p-4 rounded-2xl border border-violet-100">
+                    <div class="sm:col-span-4">
+                        <input id="exp-note" type="text" placeholder="Expense description (e.g. Resort booking)" class="w-full bg-white border border-violet-200 rounded-lg px-3 py-1.5 text-xs text-gray-800">
+                    </div>
+                    <div class="sm:col-span-3">
+                        <select id="exp-cat" class="w-full bg-white border border-violet-200 rounded-lg px-2 py-1.5 text-xs text-gray-800">
+                            <option value="Accommodation">Accommodation</option>
+                            <option value="Transit">Transit</option>
+                            <option value="Meals">Meals</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="sm:col-span-3">
+                        <input id="exp-amount" type="number" placeholder="Cost ($)" class="w-full bg-white border border-violet-200 rounded-lg px-3 py-1.5 text-xs text-gray-800">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <button onclick="addExpenseRecord()" class="w-full bg-violet-600 text-white py-1.5 rounded-lg text-xs font-bold hover:bg-violet-700 transition-colors cursor-pointer">Add Log</button>
+                    </div>
+                </div>
+
+                <!-- Interactive Log List Table -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="border-b border-slate-100 text-gray-400 font-bold uppercase tracking-wider">
+                                <th class="py-3 px-2">Description</th>
+                                <th class="py-3 px-2">Category</th>
+                                <th class="py-3 px-2 text-right">Amount</th>
+                                <th class="py-3 px-2 text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="expense-table-rows" class="divide-y divide-slate-100">
+                            <!-- Pre-populated rows dynamically created -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== ABOUT US PAGE ==================== -->
+    <div id="page-about" class="page-node max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+            
+            <!-- Company Context and Motive Details -->
+            <div class="lg:col-span-7 bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-slate-100 flex flex-col justify-between space-y-6">
+                <div class="space-y-4">
+                    <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-violet-100 text-violet-700 text-[10px] font-extrabold uppercase">Our Origin & Purpose</span>
+                    <h1 class="text-3xl font-extrabold text-gray-900 leading-tight">The Motivation Behind SmartTrip AI</h1>
+                    <p class="text-xs text-gray-500 leading-relaxed">
+                        Modern travel planning has become overly complicated. Between sponsored search listings, hidden booking commissions, and fragmented tools, travelers spend hours coordinating simple trips. Our platform was created to address this directly by providing a clean, objective space to organize your plans.
+                    </p>
+                    <p class="text-xs text-gray-500 leading-relaxed">
+                        The primary motive of SmartTrip AI is to strip away the transactional push of hotel search engines and focus strictly on logical coordination. By organizing pathfinding arrays with custom budget tools and check-list panels, we aim to offer a direct approach to scheduling.
+                    </p>
+                    <p class="text-xs text-gray-500 leading-relaxed">
+                        Our algorithm parses essential environmental indices and transport patterns to help you establish a clear, structured schedule, keeping you in full control of your itinerary.
+                    </p>
+                </div>
+
+                <!-- FAQ Accordion Frame -->
+                <div class="space-y-3 pt-6 border-t border-slate-50">
+                    <h3 class="font-bold text-gray-900 text-base mb-4">Frequently Asked Questions</h3>
+                    
+                    <!-- FAQ Item 1 -->
+                    <div class="border border-slate-100 rounded-xl overflow-hidden bg-violet-50/10">
+                        <button onclick="toggleFaq('faq-1')" class="w-full flex items-center justify-between p-3.5 text-left text-xs font-bold text-gray-900 focus:outline-none">
+                            <span>How does the AI determine dynamic travel cost estimations?</span>
+                            <i id="faq-1-icon" class="fa-solid fa-chevron-down text-violet-500"></i>
+                        </button>
+                        <div id="faq-1-content" class="hidden p-3.5 pt-0 text-[11px] text-gray-500 border-t border-slate-50">
+                            Estimations are parsed based on average municipal index data, local seasonal price patterns, and regional user records, matching the preferences specified in your parameters.
+                        </div>
+                    </div>
+
+                    <!-- FAQ Item 2 -->
+                    <div class="border border-slate-100 rounded-xl overflow-hidden bg-violet-50/10">
+                        <button onclick="toggleFaq('faq-2')" class="w-full flex items-center justify-between p-3.5 text-left text-xs font-bold text-gray-900 focus:outline-none">
+                            <span>Can I export saved schedules and itineraries to maps or calendar tools?</span>
+                            <i id="faq-2-icon" class="fa-solid fa-chevron-down text-violet-500"></i>
+                        </button>
+                        <div id="faq-2-content" class="hidden p-3.5 pt-0 text-[11px] text-gray-500 border-t border-slate-50">
+                            Yes. Built-in print engines and upcoming ICS calendar standard configurations make exporting your generated timelines straightforward.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Feedback / Contact Form -->
+            <div class="lg:col-span-5 bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-violet-100 flex flex-col justify-between">
+                <div class="space-y-4">
+                    <h2 class="text-xl font-bold text-gray-900 flex items-center gap-2">
+                        <i class="fa-regular fa-paper-plane text-violet-600"></i> Drop Us a Message
+                    </h2>
+                    <p class="text-xs text-gray-500">Have questions or want to provide feedback on our routing estimations?</p>
+                    
+                    <form id="contact-form" onsubmit="handleContactSubmit(event)" class="space-y-4 pt-2">
+                        <div class="space-y-1">
+                            <label class="text-[10px] font-bold text-gray-600 block">Full Name</label>
+                            <input type="text" required placeholder="Your name" class="w-full bg-violet-50/50 border border-violet-200 rounded-xl py-2.5 px-4 text-xs font-medium text-gray-800 focus:outline-none focus:ring-1 focus:ring-violet-500">
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-[10px] font-bold text-gray-600 block">Email Address</label>
+                            <input type="email" required placeholder="you@domain.com" class="w-full bg-violet-50/50 border border-violet-200 rounded-xl py-2.5 px-4 text-xs font-medium text-gray-800 focus:outline-none focus:ring-1 focus:ring-violet-500">
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-[10px] font-bold text-gray-600 block">Message Body</label>
+                            <textarea rows="4" required placeholder="How can we assist you?" class="w-full bg-violet-50/50 border border-violet-200 rounded-xl py-2.5 px-4 text-xs font-medium text-gray-800 focus:outline-none focus:ring-1 focus:ring-violet-500"></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-gradient-brand text-white py-3 rounded-xl font-bold text-xs shadow-md">
+                            Send Feedback
+                        </button>
+                    </form>
+                    
+                    <div id="contact-success-msg" class="hidden bg-emerald-50 text-emerald-800 border border-emerald-100 p-4 rounded-xl text-xs font-medium text-center">
+                        <i class="fa-solid fa-circle-check mr-1"></i> Message successfully logged. We will review your feedback soon.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== FOOTER ==================== -->
+    <!-- High-fidelity Footer matching image's layout design -->
+    <footer class="bg-white border-t border-slate-100 mt-24 pt-16 pb-12 text-sm text-gray-600">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Nav Links Tree (6 columns) -->
+            <div class="grid grid-cols-2 md:grid-cols-6 gap-8 pb-12">
+                <div>
+                    <h4 class="font-bold text-gray-900 text-xs uppercase tracking-wider mb-4">Planning</h4>
+                    <ul class="space-y-2.5 text-xs text-gray-500 font-medium">
+                        <li><a href="#" onclick="showPage('ai-planner'); return false;" class="hover:text-violet-600 transition-colors">AI Trip Planner</a></li>
+                        <li><a href="#" onclick="showPage('itinerary'); return false;" class="hover:text-violet-600 transition-colors">Custom Itineraries</a></li>
+                        <li><a href="#" onclick="showPage('budget'); return false;" class="hover:text-violet-600 transition-colors">Budget Optimizer</a></li>
+                        <li><a href="#" class="hover:text-violet-600 transition-colors">Group Travel Hub</a></li>
+                        <li><a href="#" class="hover:text-violet-600 transition-colors">Packing Templates</a></li>
+                        <li><a href="#" class="hover:text-violet-600 transition-colors">Solo Roadmaps</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-gray-900 text-xs uppercase tracking-wider mb-4">Destinations</h4>
+                    <ul class="space-y-2.5 text-xs text-gray-500 font-medium">
+                        <li><a href="#" onclick="loadDemoItinerary('Bali')" class="hover:text-violet-600 transition-colors">Bali Beach Vibe</a></li>
+                        <li><a href="#" onclick="loadDemoItinerary('Munnar')" class="hover:text-violet-600 transition-colors">Munnar Hills</a></li>
+                        <li><a href="#" onclick="loadDemoItinerary('Paris')" class="hover:text-violet-600 transition-colors">Paris City Walks</a></li>
+                        <li><a href="#" onclick="loadDemoItinerary('Kyoto')" class="hover:text-violet-600 transition-colors">Kyoto Zen Gardens</a></li>
+                        <li><a href="#" onclick="loadDemoItinerary('Santorini')" class="hover:text-violet-600 transition-colors">Santorini Coast</a></li>
+                        <li><a href="#" onclick="loadDemoItinerary('Swiss Alps')" class="hover:text-violet-600 transition-colors">Swiss Alps Trails</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-gray-900 text-xs uppercase tracking-wider mb-4">Services</h4>
+                    <ul class="space-y-2.5 text-xs text-gray-500 font-medium">
+                        <li><a href="#" class="hover:text-violet-600 transition-colors">Flight Comparison</a></li>
+                        <li><a href="#" class="hover:text-violet-600 transition-colors">Hotel Partnerships</a></li>
+                        <li><a href="#" class="hover:text-violet-600 transition-colors">Car Rental Fleets</a></li>
+                        <li><a href="#" class="hover:text-violet-600 transition-colors">Local Guides</a></li>
+                        <li><a href="#" class="hover:text-violet-600 transition-colors">Wellness Retreats</a></li>
+                        <li><a href="#" class="hover:text-violet-600 transition-colors">Adventure Passes</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-gray-900 text-xs uppercase tracking-wider mb-4">Information</h4>
+                    <ul class="space-y-2.5 text-xs text-gray-500 font-medium">
+                        <li><a href="#" class="hover:text-violet-600 transition-colors">Pricing Structure</a></li>
+                        <li><a href="#" class="hover:text-violet-600 transition-colors">Platform Reviews</a></li>
+                        <li><a href="#" class="hover:text-violet-600 transition-colors">Affiliate Program</a></li>
+                        <li><a href="#" class="hover:text-violet-600 transition-colors">System Status</a></li>
+                        <li><a href="#" class="hover:text-violet-600 transition-colors">Safety Index</a></li>
+                        <li><a href="#" class="hover:text-violet-600 transition-colors">Weather API</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-gray-900 text-xs uppercase tracking-wider mb-4">Company</h4>
+                    <ul class="space-y-2.5 text-xs text-gray-500 font-medium">
+                        <li><a href="#" onclick="showPage('about'); return false;" class="hover:text-violet-600 transition-colors">About SmartTrip</a></li>
+                        <li><a href="#" class="hover:text-violet-600 transition-colors">Our Technology</a></li>
+                        <li><a href="#" class="hover:text-violet-600 transition-colors">Platform Blog</a></li>
+                        <li><a href="#" class="hover:text-violet-600 transition-colors">Careers & Hiring</a></li>
+                        <li><a href="#" class="hover:text-violet-600 transition-colors">Brand Assets</a></li>
+                        <li><a href="#" class="hover:text-violet-600 transition-colors">Press Room</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-gray-900 text-xs uppercase tracking-wider mb-4">Support</h4>
+                    <ul class="space-y-2.5 text-xs text-gray-500 font-medium">
+                        <li><a href="#" class="hover:text-violet-600 transition-colors">Help Center</a></li>
+                        <li><a href="#" class="hover:text-violet-600 transition-colors">Safety Warnings</a></li>
+                        <li><a href="#" class="hover:text-violet-600 transition-colors">API Documentation</a></li>
+                        <li><a href="#" class="hover:text-violet-600 transition-colors">Contact Us</a></li>
+                        <li><a href="#" class="hover:text-violet-600 transition-colors">Report Abuse</a></li>
+                        <li><a href="#" class="hover:text-violet-600 transition-colors">Trust Center</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Logo & Payments Row -->
+            <div class="border-t border-slate-100 pt-8 pb-6 flex flex-col md:flex-row justify-between items-center gap-6">
+                <!-- Left Side: Logo & Payments -->
+                <div class="flex flex-col sm:flex-row items-center gap-6 text-center sm:text-left">
+                    <span class="text-xl font-extrabold tracking-tight flex items-center gap-2 cursor-pointer" onclick="showPage('home')">
+                        <div class="bg-gradient-brand w-8 h-8 rounded-lg flex items-center justify-center text-white text-sm shadow-sm">
+                            <i class="fa-solid fa-plane-departure"></i>
+                        </div>
+                        <span class="text-gray-900 font-black">SmartTrip <span class="text-sky-500">AI</span></span>
+                    </span>
+                    
+                    <!-- Muted Payments Grid -->
+                    <div class="flex flex-wrap items-center justify-center gap-3.5 text-gray-400 text-[10px] font-bold border-t sm:border-t-0 sm:border-l border-slate-200/60 pt-3 sm:pt-0 sm:pl-6">
+                        <span class="px-2 py-0.5 rounded border border-slate-200/60 bg-slate-50 flex items-center gap-1"><i class="fa-solid fa-money-check"></i> UPI</span>
+                        <span class="px-2 py-0.5 rounded border border-slate-200/60 bg-slate-50 flex items-center gap-1"><i class="fa-regular fa-credit-card"></i> RuPay</span>
+                        <span class="px-2 py-0.5 rounded border border-slate-200/60 bg-slate-50 flex items-center gap-1"><i class="fa-brands fa-cc-visa"></i> VISA</span>
+                        <span class="px-2 py-0.5 rounded border border-slate-200/60 bg-slate-50 flex items-center gap-1"><i class="fa-brands fa-cc-mastercard"></i> MASTERCARD</span>
+                        <span class="px-2 py-0.5 rounded border border-slate-200/60 bg-slate-50 flex items-center gap-1"><i class="fa-brands fa-cc-paypal"></i> PAYPAL</span>
+                        <span class="text-gray-400 font-medium">and more</span>
+                    </div>
+                </div>
+
+                <!-- Right Side: Social Media Icons matching image layout -->
+                <div class="flex items-center gap-3">
+                    <a href="https://linkedin.com" target="_blank" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-violet-100 hover:text-violet-600 transition-colors flex items-center justify-center text-gray-600 text-sm" title="LinkedIn">
+                        <i class="fa-brands fa-linkedin-in"></i>
+                    </a>
+                    <a href="https://facebook.com" target="_blank" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-violet-100 hover:text-violet-600 transition-colors flex items-center justify-center text-gray-600 text-sm" title="Facebook">
+                        <i class="fa-brands fa-facebook-f"></i>
+                    </a>
+                    <a href="https://instagram.com" target="_blank" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-violet-100 hover:text-violet-600 transition-colors flex items-center justify-center text-gray-600 text-sm" title="Instagram">
+                        <i class="fa-brands fa-instagram"></i>
+                    </a>
+                    <a href="https://twitter.com" target="_blank" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-violet-100 hover:text-violet-600 transition-colors flex items-center justify-center text-gray-600 text-sm" title="X / Twitter">
+                        <i class="fa-brands fa-x-twitter"></i>
+                    </a>
+                    <a href="https://youtube.com" target="_blank" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-violet-100 hover:text-violet-600 transition-colors flex items-center justify-center text-gray-600 text-sm" title="YouTube">
+                        <i class="fa-brands fa-youtube"></i>
+                    </a>
+                    <a href="https://tiktok.com" target="_blank" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-violet-100 hover:text-violet-600 transition-colors flex items-center justify-center text-gray-600 text-sm" title="TikTok">
+                        <i class="fa-brands fa-tiktok"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Copyright, Legal, and Notice row -->
+            <div class="border-t border-slate-100 pt-6 flex flex-col md:flex-row justify-between items-center text-[11px] text-gray-400 gap-4">
+                <!-- Copyright & Policies -->
+                <div class="flex flex-col md:flex-row items-center gap-3 text-center md:text-left">
+                    <span>&copy; 2004-2026 SmartTrip AI - Premium AI Travel Planner, Dynamic Itinerary Builder & Budget Manager Services.</span>
+                    <div class="flex flex-wrap justify-center md:justify-start gap-3 text-[10px] font-bold text-gray-500 uppercase tracking-tight">
+                        <a href="#" class="hover:text-violet-600 transition-colors">Privacy policy</a>
+                        <a href="#" class="hover:text-violet-600 transition-colors">Refund policy</a>
+                        <a href="#" class="hover:text-violet-600 transition-colors">Terms of service</a>
+                    </div>
+                </div>
+
+                <!-- Notice details -->
+                <div class="text-[10px] text-gray-400 font-medium whitespace-nowrap">
+                    Prices are listed without taxes
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- APP SCRIPT CONTROLS -->
+    <script>
+        // Array of loaded category structures
+        const mockCategories = ['all', 'beach', 'mountain', 'historical'];
+
+        // Initialized budget expense ledger state
+        let expensesData =
+JSON.parse(
+localStorage.getItem(
+"expensesData"
+)) || [
+
+    {
+        id: 1,
+        note:
+        "Hotel Booking",
+        category:
+        "Accommodation",
+        amount: 450
+    },
+
+    {
+        id: 2,
+        note:
+        "Roundtrip Flights",
+        category:
+        "Transit",
+        amount: 350
+    },
+
+    {
+        id: 3,
+        note:
+        "Seafood & Beach Diners",
+        category:
+        "Meals",
+        amount: 150
+    },
+
+    {
+        id: 4,
+        note:
+        "Historic Fort Entry Fee",
+        category:
+        "Other",
+        amount: 50
+    }
+];
+
+        function renderExpenses() {
+
+    const table =
+    document.getElementById(
+        "expense-table-rows"
+    );
+
+    table.innerHTML = "";
+
+    let totalSpent = 0;
+
+    const categoryTotals = {
+        Accommodation: 0,
+        Transit: 0,
+        Meals: 0,
+        Other: 0
+    };
+
+    expensesData.forEach(
+    (expense) => {
+
+        totalSpent +=
+        expense.amount;
+
+        categoryTotals[
+        expense.category
+        ] += expense.amount;
+
+        table.innerHTML += `
+        <tr class="
+        hover:bg-slate-50">
+
+            <td class="
+            py-4 px-2
+            text-gray-700
+            font-medium">
+                ${expense.note}
+            </td>
+
+            <td class="
+            py-4 px-2
+            text-gray-500">
+                ${expense.category}
+            </td>
+
+            <td class="
+            py-4 px-2
+            text-right
+            font-bold
+            text-gray-900">
+                $${expense.amount}
+            </td>
+
+            <td class="
+            py-4 px-2
+            text-right">
+
+                <button
+                onclick=
+                "deleteExpense(${expense.id})"
+                class="
+                text-red-500
+                hover:text-red-700">
+
+                    Delete
+                </button>
+
+            </td>
+
+        </tr>
+        `;
+    });
+
+    const totalBudget =
+    parseFloat(
+    document.getElementById(
+    "total-budget-limit"
+    ).value
+    ) || 0;
+
+    const remaining =
+    totalBudget -
+    totalSpent;
+
+    const percent =
+    totalBudget > 0
+    ? Math.min(
+        (
+        totalSpent /
+        totalBudget
+        ) * 100,
+        100
+    )
+    : 0;
+
+    // Update labels
+    document
+    .getElementById(
+    "budget-percentage-label"
+    ).innerText =
+    `${Math.round(
+        percent
+    )}%`;
+
+    document
+    .getElementById(
+    "budget-progress-bar"
+    ).style.width =
+    `${percent}%`;
+
+    document
+    .getElementById(
+    "budget-spent-lbl"
+    ).innerText =
+    `Total Spent: $${totalSpent}`;
+
+    document
+    .getElementById(
+    "budget-rem-lbl"
+    ).innerText =
+    `Remaining: $${remaining}`;
+
+    // Category stats
+    document
+    .getElementById(
+    "stat-lodging"
+    ).innerText =
+    `$${categoryTotals
+    .Accommodation}`;
+
+    document
+    .getElementById(
+    "stat-transit"
+    ).innerText =
+    `$${categoryTotals
+    .Transit}`;
+
+    document
+    .getElementById(
+    "stat-meals"
+    ).innerText =
+    `$${categoryTotals
+    .Meals}`;
+
+    document
+    .getElementById(
+    "stat-other"
+    ).innerText =
+    `$${categoryTotals
+    .Other}`;
+}
+
+function addExpenseRecord() {
+    
+    localStorage.setItem(
+"expensesData",
+JSON.stringify(
+expensesData
+));
+
+    const note =
+    document.getElementById(
+    "exp-note"
+    ).value.trim();
+
+    const category =
+    document.getElementById(
+    "exp-cat"
+    ).value;
+
+    const amount =
+    parseFloat(
+    document.getElementById(
+    "exp-amount"
+    ).value
+    );
+
+    if(
+        !note ||
+        !amount
+    ){
+        alert(
+        "Fill all fields ❌"
+        );
+        return;
+    }
+
+    expensesData.push({
+        id: Date.now(),
+        note,
+        category,
+        amount
+    });
+
+    // Clear fields
+    document
+    .getElementById(
+    "exp-note"
+    ).value = "";
+
+    document
+    .getElementById(
+    "exp-amount"
+    ).value = "";
+
+    renderExpenses();
+}
+
+function deleteExpense(id) {
+
+    expensesData =
+    expensesData.filter(
+        item =>
+        item.id !== id
+    );
+
+    // Save latest data
+    localStorage.setItem(
+        "expensesData",
+        JSON.stringify(
+            expensesData
+        )
+    );
+
+    renderExpenses();
+}
+
+function recalculateBudget(){
+
+    renderExpenses();
+}
+
+// First render
+renderExpenses();
+
+function showPage(pageId) {
+
+    document
+    .querySelectorAll(
+    '.page-node'
+    )
+    .forEach(node =>
+        node.classList
+        .remove('active')
+    );
+
+    const targetPage =
+    document.getElementById(
+    'page-' + pageId
+    );
+
+    if (targetPage)
+    targetPage.classList
+    .add('active');
+
+    // ADD THIS 👇
+    if(
+    pageId ===
+    "itinerary"
+    ){
+        loadSavedItinerary();
+    }
+
+    // Adjust active navigation style links
+    document
+    .querySelectorAll(
+    '.nav-btn'
+    )
+    .forEach(btn => {
+
+        btn.classList.remove(
+        'text-violet-700',
+        'bg-violet-50'
+        );
+
+        btn.classList.add(
+        'text-gray-700'
+        );
+    });
+
+    const activeBtn =
+    document.getElementById(
+    'nav-' + pageId
+    );
+
+    if (activeBtn) {
+
+        activeBtn.classList
+        .remove(
+        'text-gray-700'
+        );
+
+        activeBtn.classList
+        .add(
+        'text-violet-700',
+        'bg-violet-50'
+        );
+    }
+
+    document
+    .getElementById(
+    'mobile-menu'
+    )
+    .classList
+    .add('hidden');
+
+    window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+    });
+}
+        // Home Page Background Slide Loop Animation Engine
+        let currentSlideIdx = 0;
+        const slides = document.querySelectorAll('.hero-slide');
+        
+        function startBackgroundLoop() {
+            if (!slides.length) return;
+            
+            // Initialize first slide zoom
+            slides[currentSlideIdx].classList.add('zoom-active');
+            
+            setInterval(() => {
+                const prevSlide = slides[currentSlideIdx];
+                
+                // Advance pointer loop
+                currentSlideIdx = (currentSlideIdx + 1) % slides.length;
+                const nextSlide = slides[currentSlideIdx];
+                
+                // Reset styling metrics of next layer to scale safely before visual switch
+                nextSlide.style.transition = 'none';
+                nextSlide.classList.remove('zoom-active');
+                nextSlide.offsetHeight; // Force browser Reflow layout engine update
+                nextSlide.style.transition = '';
+                
+                // Cross fade opacity levels
+                prevSlide.classList.replace('opacity-100', 'opacity-0');
+                nextSlide.classList.replace('opacity-0', 'opacity-100');
+                
+                // Activate Ken Burns scale zoom effect on next layer
+                nextSlide.classList.add('zoom-active');
+                
+                // Cleanup scale zoom class from stale hidden layers
+                setTimeout(() => {
+                    prevSlide.classList.remove('zoom-active');
+                }, 1500);
+            }, 6000); // 6 Seconds interval
+        }
+
+        // Destinations Filtering Engine
+        function filterCategory(categoryName) {
+            document.querySelectorAll('.category-filter-btn').forEach(btn => {
+                btn.className = "category-filter-btn bg-violet-50/40 text-gray-600 font-semibold text-xs px-4 py-2.5 rounded-xl whitespace-nowrap border border-violet-100 hover:bg-violet-50 hover:text-violet-700 transition-colors cursor-pointer";
+            });
+            const selectedBtn = document.getElementById('filter-' + categoryName);
+            if (selectedBtn) {
+                selectedBtn.className = "category-filter-btn bg-violet-600 text-white font-semibold text-xs px-4 py-2.5 rounded-xl whitespace-nowrap shadow-sm cursor-pointer";
+            }
+
+            document.querySelectorAll('.dest-card').forEach(card => {
+                const cardCat = card.getAttribute('data-category');
+                if (categoryName === 'all' || cardCat === categoryName) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // Search Input Filtering
+        function searchDestinations() {
+            const query = document.getElementById('dest-search-input').value.toLowerCase();
+            document.querySelectorAll('.dest-card').forEach(card => {
+                const text = card.getAttribute('data-title').toLowerCase();
+                if (text.includes(query)) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // Core Quick Search Handler (Front Landing Pill Element)
+        function triggerQuickSearch() {
+            const destinationVal = document.getElementById('quick-dest').value;
+            if (destinationVal.trim() !== '') {
+                document.getElementById('plan-dest').value = destinationVal;
+            }
+            showPage('ai-planner');
+            triggerAiGeneration();
+        }
+
+        // Mobile Quick Search Handler
+        function triggerQuickSearchMobile() {
+            const destinationVal = document.getElementById('quick-dest-mobile').value;
+            if (destinationVal.trim() !== '') {
+                document.getElementById('plan-dest').value = destinationVal;
+            }
+            showPage('ai-planner');
+            triggerAiGeneration();
+        }
+
+        // Mood-Based Generation
+        function generateTripWithMood(moodKeyword) {
+            showPage('ai-planner');
+            document.getElementById('plan-mood').value = moodKeyword;
+            triggerAiGeneration();
+        }
+
+        // Deep AI Planner custom structured rendering engine
+       async function triggerAiGeneration() {
+
+    const destination =
+    document.getElementById(
+        "plan-dest"
+    ).value;
+
+    const mood =
+    document.getElementById(
+        "plan-mood"
+    ).value;
+
+    const duration =
+    document.getElementById(
+        "plan-duration"
+    ).value;
+
+    const pace =
+    document.getElementById(
+        "plan-pace"
+    ).value;
+
+    const budget =
+    document.getElementById(
+        "plan-budget-level"
+    ).value;
+
+    // Loading show
+    document
+    .getElementById(
+        "ai-loading"
+    )
+    .classList.remove(
+        "hidden"
+    );
+
+    try {
+
+        const response =
+        await fetch(
+        "http://localhost:5000/generate-plan",
+        {
+            method: "POST",
+
+            headers: {
+                "Content-Type":
+                "application/json"
+            },
+
+            body:
+            JSON.stringify({
+                destination,
+                mood,
+                duration,
+                pace,
+                budget
+            })
+        });
+
+        const data =
+        await response.json();
+
+        // Hide loading
+        document
+        .getElementById(
+            "ai-loading"
+        )
+        .classList.add(
+            "hidden"
+        );
+
+        // Update title
+        document
+        .getElementById(
+            "res-title"
+        ).innerText =
+        `${destination} AI Travel Plan`;
+
+        document
+        .getElementById(
+            "res-subtitle"
+        ).innerText =
+        `${duration} Days • ${pace} • ${budget}`;
+
+        // Show AI response
+        document
+        .getElementById(
+            "dynamic-itinerary-render"
+        )
+        .innerHTML = `
+        <div class="
+        whitespace-pre-line
+        text-gray-700
+        leading-8">
+            ${data.plan}
+        </div>
+        `;
+
+    } catch(error){
+
+        console.log(error);
+
+        document
+        .getElementById(
+            "ai-loading"
+        )
+        .classList.add(
+            "hidden"
+        );
+
+        alert(
+            "AI generation failed ❌"
+        );
+    }
+}
+                    
+                    // Populate dynamic structured rows based on requested days
+                    let timelineHtml = '';
+                    const daysCount = parseInt(durVal);
+                    
+                    for (let d = 1; d <= daysCount; d++) {
+                        let activityText = '';
+                        let detailText = '';
+                        
+                        if (moodVal === 'Relax') {
+                            activityText = d === 1 ? 'Beachfront Check-in & Scenic Sunset Lounge' : 
+                                           d === 2 ? 'Wellness Massage Session & Coastal Dining' : 
+                                                     'Morning Shore Walk & Local Handcraft Sightseeing';
+                            detailText = 'Focusing on minimal active transit offsets to prioritize rest, peaceful seaside reading, and organic local meals.';
+                        } else if (moodVal === 'Adventure') {
+                            activityText = d === 1 ? 'Rugged Mountain Ascent & High-altitude Trailhead' : 
+                                           d === 2 ? 'Watercourse Crossing & Cave Rappelling Exploration' : 
+                                                     'Wilderness Ridge Observation & Return Transit Path';
+                            detailText = 'Requires certified trail shoes, light daypacks, and hydration supplies to ensure efficient terrain transit.';
+                        } else {
+                            activityText = d === 1 ? 'Historical Core Walk & Archway Architecture' : 
+                                           d === 2 ? 'Regional Museum Gallery & Craft Workshop Demos' : 
+                                                     'Panoramic Skyline Lookout & Souvenir Gathering';
+                            detailText = 'Provides a versatile look into historical architecture and neighborhood hotspots at a balanced pace.';
+                        }
+                        
+                        timelineHtml += `
+                            <div class="relative">
+                                <div class="absolute -left-[25px] top-1.5 w-3.5 h-3.5 bg-violet-500 rounded-full border-4 border-white shadow-sm"></div>
+                                <h4 class="font-bold text-gray-900">Day ${d}: ${activityText}</h4>
+                                <p class="text-xs text-gray-500 mt-1">${detailText}</p>
+                            </div>
+                        `;
+                    }
+                    
+                    document.getElementById('dynamic-itinerary-render').innerHTML = timelineHtml;
+                 900;
+
+        // Bridge details between generator outputs and Saved Itinerary page
+       function saveToItinerary() {
+
+    const title =
+    document.getElementById(
+        "res-title"
+    ).innerText;
+
+    const subtitle =
+    document.getElementById(
+        "res-subtitle"
+    ).innerText;
+
+    const planHtml =
+    document.getElementById(
+        "dynamic-itinerary-render"
+    ).innerHTML;
+
+    let savedTrips =
+    JSON.parse(
+    localStorage.getItem(
+    "savedTrips"
+    )) || [];
+
+    const trip = {
+
+        id:
+        Date.now(),
+
+        title,
+
+        subtitle,
+
+        planHtml,
+
+        createdAt:
+        new Date()
+        .toLocaleDateString()
+    };
+
+    savedTrips.push(
+        trip
+    );
+
+    localStorage.setItem(
+        "savedTrips",
+        JSON.stringify(
+            savedTrips
+        )
+    );
+
+    // Update current itinerary instantly
+    document
+    .getElementById(
+    "saved-itinerary-title"
+    ).innerHTML =
+    `
+    <i class="
+    fa-solid fa-route
+    text-violet-500"></i>
+
+    ${title}
+    `;
+
+    document
+    .getElementById(
+    "saved-itinerary-meta"
+    ).innerText =
+    subtitle;
+
+    document
+    .getElementById(
+    "itinerary-timeline-list"
+    ).innerHTML =
+    planHtml;
+
+    alert(
+    "Trip saved to itinerary ✅"
+    );
+}
+
+function loadSavedItinerary() {
+
+    const savedTrips =
+    JSON.parse(
+    localStorage.getItem(
+    "savedTrips"
+    )) || [];
+
+    if(
+        savedTrips.length === 0
+    ){
+        clearSavedItinerary();
+        return;
+    }
+
+    // Latest saved trip
+    const latestTrip =
+    savedTrips[
+    savedTrips.length - 1
+    ];
+
+    document
+    .getElementById(
+    "saved-itinerary-title"
+    ).innerHTML =
+    `
+    <i class="
+    fa-solid fa-route
+    text-violet-500"></i>
+
+    ${latestTrip.title}
+    `;
+
+    document
+    .getElementById(
+    "saved-itinerary-meta"
+    ).innerText =
+    latestTrip.subtitle;
+
+    document
+    .getElementById(
+    "itinerary-timeline-list"
+    ).innerHTML =
+    latestTrip.planHtml;
+}
+
+        // Clear active itinerary rows
+        function clearSavedItinerary() {
+            document.getElementById('saved-itinerary-title').innerHTML = `<i class="fa-solid fa-route text-violet-500"></i> No active plan configured`;
+            document.getElementById('saved-itinerary-meta').innerText = '0 Days';
+            document.getElementById('itinerary-timeline-list').innerHTML = `
+                <div class="p-6 bg-slate-50 rounded-2xl border border-dashed border-gray-200 text-center">
+                    <p class="text-xs text-gray-400">Generate a route or add a node to populate this list.</p>
+                </div>
+            `;
+        }
+
+        // Custom activity insertion mechanism
+        function addCustomActivity() {
+            const titleInput = document.getElementById('new-act-title');
+            const descInput = document.getElementById('new-act-desc');
+            const timeInput = document.getElementById('new-act-time');
+            
+            if (titleInput.value.trim() === '') return;
+            
+            const listContainer = document.getElementById('itinerary-timeline-list');
+            const currentItemCount = listContainer.querySelectorAll('.relative.group').length;
+            const nextStepNum = currentItemCount + 1;
+            
+            // Clean empty states if any
+            const emptyState = listContainer.querySelector('.p-6');
+            if (emptyState) emptyState.remove();
+
+            const nodeDiv = document.createElement('div');
+            nodeDiv.className = "relative group";
+            nodeDiv.innerHTML = `
+                <div class="absolute -left-[31px] top-1 w-4 h-4 bg-violet-100 text-violet-700 border border-violet-300 rounded-full flex items-center justify-center text-[9px] font-bold">${nextStepNum}</div>
+                <div class="flex items-start justify-between gap-4 bg-violet-50/20 p-4 rounded-xl border border-violet-100/40">
+                    <div>
+                        <h3 class="font-bold text-gray-900 text-sm">${titleInput.value}</h3>
+                        <p class="text-xs text-gray-500 mt-1">${descInput.value || 'Custom user activity node details.'}</p>
+                    </div>
+                    <span class="text-[10px] font-bold text-violet-700 bg-violet-50 px-2 py-0.5 rounded">${timeInput.value || 'Flexible'}</span>
+                </div>
+            `;
+            
+            listContainer.appendChild(nodeDiv);
+            
+            titleInput.value = '';
+            descInput.value = '';
+            timeInput.value = '';
+        }
+
+        // Budget calculations & logic
+        function recalculateBudget() {
+            const limit = parseFloat(document.getElementById('total-budget-limit').value) || 1000;
+            let sumSpent = 0;
+            
+            let catSum = { Accommodation: 0, Transit: 0, Meals: 0, Other: 0 };
+            
+            expensesData.forEach(item => {
+                sumSpent += item.amount;
+                if(catSum[item.category] !== undefined) {
+                    catSum[item.category] += item.amount;
+                }
+            });
+            
+            const spentPercent = Math.min(100, Math.round((sumSpent / limit) * 100)) || 0;
+            
+            document.getElementById('budget-percentage-label').innerText = spentPercent + '%';
+            document.getElementById('budget-progress-bar').style.width = spentPercent + '%';
+            document.getElementById('budget-spent-lbl').innerText = `Total Spent: $${sumSpent}`;
+            document.getElementById('budget-rem-lbl').innerText = `Remaining: $${Math.max(0, limit - sumSpent)}`;
+            
+            document.getElementById('stat-lodging').innerText = `$${catSum.Accommodation}`;
+            document.getElementById('stat-transit').innerText = `$${catSum.Transit}`;
+            document.getElementById('stat-meals').innerText = `$${catSum.Meals}`;
+            document.getElementById('stat-other').innerText = `$${catSum.Other}`;
+        }
+
+        // Render expense database to HTML table representation
+        function renderExpenseTable() {
+            const tbody = document.getElementById('expense-table-rows');
+            tbody.innerHTML = '';
+            
+            expensesData.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.className = "border-b border-slate-50 hover:bg-slate-50/40";
+                tr.innerHTML = `
+                    <td class="py-3 px-2 font-medium text-gray-900">${item.note}</td>
+                    <td class="py-3 px-2">
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">${item.category}</span>
+                    </td>
+                    <td class="py-3 px-2 text-right font-bold text-gray-800">$${item.amount}</td>
+                    <td class="py-3 px-2 text-right">
+                        <button onclick="deleteExpenseEntry(${item.id})" class="text-gray-400 hover:text-red-500 px-1 py-1 cursor-pointer"><i class="fa-regular fa-trash-can"></i></button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+            
+            recalculateBudget();
+        }
+
+        // Form logic
+        function addExpenseRecord() {
+            const desc = document.getElementById('exp-note').value;
+            const cat = document.getElementById('exp-cat').value;
+            const amt = parseFloat(document.getElementById('exp-amount').value);
+            
+            if (desc.trim() === '' || isNaN(amt)) return;
+            
+            const newId = expensesData.length > 0 ? Math.max(...expensesData.map(e => e.id)) + 1 : 1;
+            expensesData.push({ id: newId, note: desc, category: cat, amount: amt });
+            
+            document.getElementById('exp-note').value = '';
+            document.getElementById('exp-amount').value = '';
+            
+            renderExpenseTable();
+        }
+
+        // Delete budget log entries
+        function deleteExpenseEntry(id) {
+            expensesData = expensesData.filter(e => e.id !== id);
+            renderExpenseTable();
+        }
+
+        // About Us FAQ UI logic
+        function toggleFaq(id) {
+            const block = document.getElementById(id + '-content');
+            const icon = document.getElementById(id + '-icon');
+            if(block) {
+                block.classList.toggle('hidden');
+                icon.classList.toggle('fa-chevron-down');
+                icon.classList.toggle('fa-chevron-up');
+            }
+        }
+
+        // Drop Us Message Contact Forms
+        function handleContactSubmit(event) {
+            event.preventDefault();
+            document.getElementById('contact-form').classList.add('hidden');
+            document.getElementById('contact-success-msg').classList.remove('hidden');
+        }
+
+        // Contact Us message handling on home screen
+        function handleHomeContactSubmit(event) {
+            event.preventDefault();
+            document.getElementById('home-contact-form').classList.add('hidden');
+            document.getElementById('home-contact-success-msg').classList.remove('hidden');
+        }
+
+        // Setup active destinations directly to planning setups
+        function loadDemoItinerary(destinationTitle) {
+            showPage('ai-planner');
+            document.getElementById('plan-dest').value = destinationTitle;
+            triggerAiGeneration();
+        }
+
+        // Hamburger trigger
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+
+        // Styling configurations
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+        }
+
+        // Booking Simulator trigger
+        function triggerMockBooking(bookingType) {
+            const alertContainer = document.getElementById('booking-alert');
+            if(alertContainer) {
+                alertContainer.innerText = `${bookingType} metrics loaded. Real-time affiliate rates are integrated into your AI Planner metrics.`;
+                alertContainer.classList.remove('hidden');
+                setTimeout(() => {
+                    alertContainer.classList.add('hidden');
+                }, 4000);
+            }
+        }
+
+        // Execution Initializations
+        document.addEventListener('DOMContentLoaded', () => {
+            renderExpenseTable();
+            startBackgroundLoop();
+        });
+    </script>
+</body>
+</html>

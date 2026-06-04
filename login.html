@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In</title>
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght=400;500;600;700&display=swap');
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:'Inter',sans-serif;
+        }
+
+        body{
+            background:linear-gradient(135deg,#F3E5F5,#EDE7F6);
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            min-height:100vh;
+            padding:20px;
+        }
+
+        .page-container{
+            width:100%;
+            max-width:450px;
+        }
+
+        /* Header Section */
+        .header-row{
+            position: relative;
+            margin-bottom: 30px;
+        }
+
+        .back-nav{
+            position: absolute;
+            left: 0;
+            top: 10px;
+            text-decoration: none;
+            color: #4527A0;
+            font-size: 22px;
+            transition: 0.3s;
+        }
+
+        .back-nav:hover{
+            color:#7C4DFF;
+        }
+
+        .title-section{
+            text-align:center;
+        }
+
+        .title-section h1{
+            margin-bottom:8px;
+        }
+
+        .subtitle{
+            margin-bottom:0;
+        }
+        
+        .login-card{
+            background:#FBF7FF;
+            padding:40px 30px;
+            border-radius:20px;
+            border:1px solid #D1C4E9;
+            box-shadow:0 10px 30px rgba(103,58,183,0.15);
+            text-align:center;
+        }
+
+        .login-card h1{
+            font-size:28px;
+            color:#311B92;
+            margin-bottom:8px;
+        }
+
+        .subtitle{
+            color:#5E548E;
+            font-size:14px;
+            margin-bottom:30px;
+        }
+
+        .input-group{
+            text-align:left;
+            margin-bottom:20px;
+        }
+
+        .input-group label{
+            display:block;
+            margin-bottom:8px;
+            font-size:13px;
+            font-weight:600;
+            color:#4527A0;
+        }
+
+        .input-group input{
+            width:100%;
+            padding:13px 15px;
+            border:1px solid #B39DDB;
+            border-radius:10px;
+            font-size:14px;
+            outline:none;
+        }
+
+        .input-group input:focus{
+            border-color:#7C4DFF;
+            box-shadow:0 0 0 3px rgba(124,77,255,0.15);
+        }
+
+        .password-wrapper{
+            position:relative;
+        }
+
+        .password-wrapper input{
+            padding-right:45px;
+        }
+
+        .toggle-password{
+            position:absolute;
+            right:15px;
+            top:50%;
+            transform:translateY(-50%);
+            cursor:pointer;
+            color:#9575CD;
+        }
+
+        .toggle-password:hover{
+            color:#7C4DFF;
+        }
+
+        .form-actions{
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            margin-bottom:25px;
+        }
+
+        .remember-me{
+            display:flex;
+            align-items:center;
+            gap:8px;
+            font-size:13px;
+        }
+
+        .forgot-password{
+            text-decoration:none;
+            color:#7E57C2;
+            font-size:13px;
+            font-weight:600;
+        }
+
+        .btn-submit{
+            width:100%;
+            background:#7C4DFF;
+            color:white;
+            border:none;
+            padding:14px;
+            border-radius:10px;
+            font-size:15px;
+            font-weight:600;
+            cursor:pointer;
+        }
+
+        .btn-submit:hover{
+            background:#651FFF;
+        }
+
+        .divider{
+            margin:25px 0;
+            position:relative;
+        }
+
+        .divider::before{
+            content:"";
+            position:absolute;
+            width:100%;
+            height:1px;
+            background:#D1C4E9;
+            top:50%;
+            left:0;
+        }
+
+        .divider span{
+            background:#FBF7FF;
+            padding:0 12px;
+            position:relative;
+            color:#9575CD;
+            font-size:12px;
+        }
+
+        .social-login{
+            display:grid;
+            grid-template-columns:1fr 1fr;
+            gap:12px;
+            margin-bottom:25px;
+        }
+
+        .btn-social{
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            gap:8px;
+            border:1px solid #B39DDB;
+            background:#FBF7FF;
+            border-radius:10px;
+            padding:12px;
+            cursor:pointer;
+            color:#311B92;
+            font-weight: 500;
+        }
+
+        .btn-social img{
+            width:18px;
+            height:18px;
+        }
+
+        .btn-social .fa-facebook-f {
+            color: #1877F2;
+            font-size: 16px;
+        }
+
+        .signup-footer{
+            font-size:13px;
+            color:#5E548E;
+        }
+
+        .signup-footer a{
+            color:#7E57C2;
+            text-decoration:none;
+            font-weight:600;
+        }
+
+        @media(max-width:480px){
+            .social-login{
+                grid-template-columns:1fr;
+            }
+
+            .form-actions{
+                flex-direction:column;
+                gap:12px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="page-container">
+        <div class="login-card">
+            <div class="header-row">
+                <a href="index.html" class="back-nav">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </a>
+
+                <div class="title-section">
+                    <h1>Welcome Back!</h1>
+                    <p class="subtitle">Sign in to Explore the world 🛩️</p>
+                </div>
+            </div>
+
+            <form id="loginForm">
+                <div class="input-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" placeholder="Enter your email" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="password">Password</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="password" placeholder="Enter your password" required>
+                        <i id="togglePassword" class="fa-regular fa-eye-slash toggle-password"></i>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <label class="remember-me">
+                        <input type="checkbox">
+                        <span>Remember Me</span>
+                    </label>
+
+                    <a href="#" class="forgot-password">
+                        Forgot Password?
+                    </a>
+                </div>
+
+                <button type="submit" class="btn-submit">
+                    Sign In
+                </button>
+            </form>
+
+            <div class="divider">
+                <span>Or sign in with</span>
+            </div>
+
+            <div class="social-login">
+                <button class="btn-social google" type="button">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" alt="Google">
+                    Google
+                </button>
+
+                <button class="btn-social facebook" type="button">
+                    <i class="fa-brands fa-facebook-f"></i>
+                    Facebook
+                </button>
+            </div>
+
+            <p class="signup-footer">
+                Don't have an account?
+                <a href="account.html">Sign Up</a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+    const togglePassword =
+        document.getElementById("togglePassword");
+
+    const passwordInput =
+        document.getElementById("password");
+
+    // Show / Hide Password
+    togglePassword.addEventListener("click", () => {
+
+        const type =
+            passwordInput.type === "password"
+            ? "text"
+            : "password";
+
+        passwordInput.type = type;
+
+        togglePassword.classList.toggle("fa-eye");
+        togglePassword.classList.toggle("fa-eye-slash");
+    });
+
+    // Login Form Submit
+    const loginForm =
+        document.getElementById("loginForm");
+
+    loginForm.addEventListener("submit",
+        async function (e) {
+
+        e.preventDefault();
+
+        const email =
+            document.getElementById("email").value;
+
+        const password =
+            document.getElementById("password").value;
+
+        try {
+
+            const response =
+                await fetch(
+                "http://localhost:5000/login",
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type":
+                        "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        email,
+                        password
+                    })
+                });
+
+            const data =
+                await response.json();
+
+            if (response.ok) {
+
+                alert("Login Successful ✅");
+
+                localStorage.setItem(
+                    "user",
+                    JSON.stringify(data.user)
+                );
+
+                window.location.href =
+                    "index.html";
+
+            } else {
+
+                alert(data.message);
+            }
+
+        } catch (error) {
+
+            console.log(error);
+
+            alert(
+              "Server connection failed ❌"
+            );
+        }
+    });
+</script>
+
+</body>
+</html>
